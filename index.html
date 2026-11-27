@@ -90,6 +90,8 @@ tr.tot td{background:#eef0f3;font-weight:800}
 .bub img{max-width:200px;border-radius:10px;display:block;margin-top:4px}
 .badge{background:var(--bad);color:#fff;border-radius:10px;font-size:10px;padding:0 5px;margin-inline-start:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ycar{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px}.ycar img,.ycar .yph{width:92px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--in);display:flex;align-items:center;justify-content:center}.ycar .yph svg{height:40px}
+.ygal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0;scrollbar-width:none}.ygal::-webkit-scrollbar{display:none}.yp{flex:0 0 88%;height:210px;border-radius:14px;overflow:hidden;position:relative;scroll-snap-align:center;background:var(--in);display:flex;align-items:center;justify-content:center}.yp img{width:100%;height:100%;object-fit:cover}.yp .btn{position:absolute;top:8px;inset-inline-start:8px}.yp.yadd{flex:0 0 110px;border:2px dashed var(--line);color:var(--ink);font:inherit;cursor:pointer}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.strip::-webkit-scrollbar{display:none}.strip .tile{flex:0 0 78px;padding:6px 4px;border-radius:12px;cursor:pointer}.strip .tile svg{height:28px}.strip .tile b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .tile .mute{font-size:10px}.strip .tile.on{border-color:#3b82f6;background:#3b82f622}.strip.sm .tile{flex:0 0 auto;min-width:64px;padding:8px 10px}
 .grid.mk{grid-template-columns:repeat(3,1fr);gap:8px}.grid.mk .tile{padding:8px 4px;border-radius:12px}.grid.mk .tile svg{height:34px}.grid.mk .tile img{height:52px!important}.grid.mk .tile b{font-size:12.5px}.grid.mk .tile .mute{font-size:10.5px}
 .tile{background:#fff;border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.05);border:0;font:inherit}
@@ -777,11 +779,17 @@ function rProfit(){const per=S.pper||'month',now=new Date(),d0=new Date(now);d0.
    <div class="card" style="text-align:center"><div class="mute">الصافي</div><div class="price" style="font-size:22px;color:${profit>=0?'#16a34a':'#dc2626'}">${num(profit)} د.ل</div><div class="mute">المبيعات ناقص اللي صرفته</div></div></div>
   <div class="card"><div class="row"><span class="grow">🚗 شراء سيارات</span><b>${num(buys)} د.ل</b></div><div class="row"><span class="grow">💸 مصاريف</span><b>${num(exps)} د.ل</b></div>${goods?`<div class="row"><span class="grow">📦 تكلفة البضاعة الجديدة المباعة</span><b>${num(goods)} د.ل</b></div>`:''}<div class="row" style="margin-top:6px;padding-top:6px;border-top:1px solid #8883"><span class="grow">🔧 قيمة القطع الباقية للبيع</span><b style="color:#16a34a">${num(S.inv.filter(x=>x.qty>0).reduce((t,x)=>t+x.price*x.qty,0))} د.ل</b></div></div>
   <h2>آخر المبيعات</h2>${items.length?`<div class="card">${items.slice(0,30).map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #8882"><span class="grow">${esc(x.n||'')}</span><b>${num(x.p)} د.ل</b><span class="mute" style="margin-inline-start:8px;font-size:12px">${fmtD(x.d)}</span></div>`).join('')}</div>`:'<div class="card mute">ما فيش مبيعات في الفترة هذي</div>'}`}
+function rYCar(c){const pics=[c.img,...(c.pics||[])].filter(Boolean),av=cParts(c.id).filter(p=>p.qty>0);const own=S.owner&&!isStaff();
+  return `<button class="btn sm g" data-ycar="">→ رجوع</button>
+  <div class="ygal">${pics.length?pics.map((u,i)=>`<div class="yp"><img src="${u}" alt="">${own?`<button class="btn sm g" data-ypdel="${i}">🗑</button>`:''}</div>`).join(''):`<div class="yp yph">${carSvg(c.make||c.title,true)}</div>`}${own?`<button class="yp yadd" data-ypadd="1">📷<br>زيد صورة</button>`:''}</div>
+  <h2 style="margin-bottom:2px">${esc(c.make||'')} ${esc(c.model||c.title)} ${c.year||''}</h2><div class="mute" style="margin-bottom:10px">${av.length} قطعة متوفرة${c.color?' • '+esc(c.color):''}</div>
+  ${own?`<button class="btn sm o" data-o="addPartCar" data-car="${c.id}">➕ زيد قطعة للسيارة</button><br><br>`:''}${partsList(av)}`}
 function rStore(){
   const q=S.q.trim(),bm=S.bMake,bmo=S.bModel,srcF=p=>S.src==='الكل'||p.src===S.src;
   const top=`<input id="storeq" placeholder="🔍 بحث" value="${esc(S.q)}">
   <div class="chips">${['الكل','مستعمل','جديد'].map(s=>`<button class="chip ${S.src===s?'on':''}" data-src="${s}">${t(s)}</button>`).join('')}
   ${S.owner&&!isStaff()?`<button class="chip" data-act="addPart">➕ ${t('قطعة جديدة')}</button>`:''}</div>`;
+  if(S.ycar&&!q){const c=S.cars.find(x=>x.id===S.ycar);if(c)return rYCar(c);S.ycar=null}
   if(q){const r=searchSmart(S.q,S.src);return top+(r.length?partsList(r):`<div class="card" style="text-align:center;font-weight:700">لا يتوفر ❌</div>`)}
   const makes=[...new Set([...Object.keys(MAKES),...CATALOG.map(c=>c.make)])];
   const cnt=m=>S.inv.filter(p=>p.qty>0&&srcF(p)&&makeOf(p)===m).length;makes.sort((a,b)=>cnt(b)-cnt(a));
@@ -790,6 +798,9 @@ function rStore(){
     h+=`<div class="strip sm"><button class="tile ${!bmo||bmo==='__all'?'on':''}" data-bmo="__all"><b>الكل</b></button>${ms.map(mo=>{const im=S.mimg&&S.mimg[bm+'|'+mo];return `<div class="tile ${bmo===mo?'on':''}" data-bmo="${esc(mo)}" style="cursor:pointer;position:relative">
       ${im?`<img src="${im}" style="width:100%;height:34px;object-fit:cover;border-radius:8px">`:''}<b>${esc(mo)}</b>${cm(mo)?`<span class="mute">${cm(mo)}</span>`:''}
       ${S.owner&&!isStaff()?`<button class="btn sm g" data-mimg="${esc(mo)}" style="position:absolute;top:2px;inset-inline-start:2px;padding:0 4px;font-size:10px">📷</button>`:''}</div>`}).join('')}</div>`}
+  const yc=S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل'&&(!bm||c.make===bm||norm(c.title).includes(norm(bm)))&&(!bmo||bmo==='__all'||norm(c.title+' '+(c.model||'')).includes(norm(bmo))));
+  if(yc.length)h+=`<h2>🚗 السيارات في الساحة</h2>`+yc.map(c=>{const av=cParts(c.id).filter(p=>p.qty>0).length;return `<div class="card ycar" data-ycar="${c.id}">${c.img?`<img src="${c.img}" alt="">`:`<div class="yph">${carSvg(c.make||c.title)}</div>`}<div class="grow"><b>${esc(c.make||'')} ${esc(c.model||c.title)} ${c.year||''}</b><div class="mute">${av} قطعة متوفرة</div></div><span style="font-size:20px;opacity:.5">‹</span></div>`}).join('');
+  if(!bm)return h;
   const items=S.inv.filter(p=>srcF(p)&&(!bm?p.qty>0:(!bmo||bmo==='__all')?makeOf(p)===bm:partInModel(p,bm,bmo)));
   return h+`<h2>${bm?`قطع ${esc(bm)} ${bmo&&bmo!=='__all'?esc(bmo):''}`:'القطع المتوفرة'}</h2>`+partsList(items.slice(0,150));
 }
@@ -1635,7 +1646,7 @@ document.addEventListener('click',e=>{if(!S.owner)return;const b=e.target.closes
     case'sellPart':{const p=P();sellItems([{partId:p.id,carId:p.carId,name:p.name,price:priceOf(p)}]);return}
     case'editPart':editPartO(P());return;
     case'reserve':P().st='reserved';toast('تم حجز القطعة ⏳');break;case'damage':P().st='damaged';toast('تم تعليمها تالفة ⚠️');break;case'restore':delete P().st;break;
-    case'addPartCar':addPartToCar(C());return;case'carExp':expModal(O.car);return;case'editCar':editCar(C());return;case'carPhotos':carDocs(O.car);return;
+    case'addPartCar':addPartToCar(b.dataset.car?S.cars.find(x=>x.id===b.dataset.car):C());return;case'carExp':expModal(O.car);return;case'editCar':editCar(C());return;case'carPhotos':carDocs(O.car);return;
     case'sellRest':sellRest(C());return;
     case'delCar':{const c=C();if(cParts(c.id).some(p=>saleSold(p.id))){toast('السيارة عليها فواتير — ما تنحذفش','#b91c1c');return}
       confirmBox('تحذف '+esc(c.title)+' وكل قطعها؟',()=>{S.inv=S.inv.filter(p=>p.carId!==c.id);S.exp=S.exp.filter(x=>x.carId!==c.id);S.cars=S.cars.filter(x=>x!==c);O.page='cars';render()});return}
@@ -1795,6 +1806,11 @@ function importParts(){let data=null;
 }
 
 // ================== الأحداث ==================
+document.addEventListener('click',e=>{const y=e.target.closest('[data-ycar],[data-ypadd],[data-ypdel]');if(!y)return;e.stopPropagation();
+  if(y.dataset.ycar!==undefined){S.ycar=y.dataset.ycar||null;render();window.scrollTo(0,0);return}
+  const c=S.cars.find(x=>x.id===S.ycar);if(!c)return;
+  if(y.dataset.ypadd){pickImage(d=>{if(!c.img)c.img=d;else{c.pics=c.pics||[];c.pics.push(d)}render();toast('تم حفظ الصورة')});return}
+  if(y.dataset.ypdel!==undefined){const i=+y.dataset.ypdel;confirmBox('تحذف الصورة؟',()=>{if(i===0){c.img=(c.pics||[]).shift()||''}else c.pics.splice(i-1,1);render()})}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reserve],[data-deliv],[data-mimg],[data-bm],[data-bmo],[data-sec],[data-order],[data-accept],[data-cancel],[data-oquote],[data-onext],[data-odone],[data-ojob],[data-tab],[data-src],[data-act],[data-part],[data-cat],[data-carparts],[data-shell],[data-next],[data-deliver],[data-debt],[data-quote],[data-reqjob],[data-editsv],[data-jobquote],[data-cardocs]');if(!b)return;const d=b.dataset;
   if(d.act==='logout')e.preventDefault();
   if(d.reserve){const p=S.inv.find(x=>x.id===d.reserve);if(p)reservePart(p);return}
@@ -1802,7 +1818,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reserve],[
   if(d.mimg!==undefined){e.stopPropagation();const k=S.bMake+'|'+d.mimg;pickImage(im=>{S.mimg[k]=im;render();toast('تم حفظ صورة الموديل')});return}
   const ctr=()=>document.querySelectorAll('.strip .tile.on').forEach(x=>x.scrollIntoView({inline:'center',block:'nearest'}));if(d.bm!==undefined){S.bMake=d.bm;S.bModel='';render();ctr();return}
   if(d.bmo!==undefined){S.bModel=d.bmo;render();ctr();return}
-  if(d.tab){S.tab=d.tab;render();window.scrollTo(0,0)}
+  if(d.tab){if(S.tab===d.tab)S.ycar=null;S.tab=d.tab;render();window.scrollTo(0,0)}
   else if(d.src){S.src=d.src;render()}
   else if(d.part)partDetails(d.part);
   else if(d.cat)dismantle(d.cat);
