@@ -627,7 +627,7 @@ const closeAll=()=>$('#modals').innerHTML='';
 
 // ================== الواجهة ==================
 function tabs(){const nw=S.orders.filter(o=>o.status==='جديد').length;if(S.owner)return isStaff()?[['store','⚙️','قطع الغيار'],['profit','🧾','مبيعاتي']]:[['store','⚙️','قطع الغيار'],['incoming','📥','الوارد'],['profit','💰','أرباحي ومبيعاتي']];return S.owner?[['store','🏪','المتجر'],['yard','🚗','السيارات المستعملة'],['orders','📥','الطلبات',nw],['shop','🔧','الورشة'],['cash','💰','الخزينة']]:[['home','🏠','الرئيسية'],['store','⚙️','قطع الغيار'],['my','🧾','طلباتي'],['chat','💬','الرد الآلي']]}
-function render(){
+function render(){if(!S.owner&&typeof PROFIT_OK!=='undefined')PROFIT_OK=false;
   if(S.owner&&S.view==='panel'){document.body.classList.remove('locked');renderOwner();save();return}document.body.classList.remove('owner','odark');
   if(!S.owner&&CFG.internal!==false){renderLocked();return}document.body.classList.remove('locked');
   document.body.classList.toggle('cdark',S.ctheme!=='light');document.body.classList.toggle('clight',S.ctheme==='light');$('#thBtn').textContent=S.ctheme==='light'?'🌙':'☀️';
@@ -762,7 +762,9 @@ function rIncoming(){const cars=[...S.cars].sort((a,b)=>b.date-a.date).slice(0,1
    <div class="row mute"><span class="grow">حقها: <b>${num(k)}</b> د.ل • بعت منها: <b>${num(r)}</b> د.ل</span><span>${av} قطعة متوفرة</span></div>
    <div class="obar ${rp>=100?'ok':rp<50?'warn':''}" style="margin-top:6px"><i style="width:${rp}%"></i></div><div class="mute" style="font-size:12px">${r>=k&&k?'✅ رجع حقها كامل — الباقي ربح':'رجع '+rp.toFixed(0)+'% من حقها'}</div></div>`}).join(''):'<div class="card mute">ما دخلتش سيارات بعد — اضغط «سيارة جديدة»</div>'}`}
 // ---------- أرباحي ومبيعاتي (للمالك) ----------
-function rProfit(){const per=S.pper||'month',now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
+let PROFIT_OK=false;
+function rProfit(){if(!isStaff()&&!PROFIT_OK)return `<div class="card" style="text-align:center;max-width:340px;margin:30px auto"><div style="font-size:38px">🔒</div><h2>أرباحي ومبيعاتي</h2><p class="mute">اكتب رمز المالك باش تشوفها</p>
+  <input id="prpin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:22px;letter-spacing:6px" autocomplete="off"><div class="err" id="prerr"></div><br><button class="btn full" id="prgo">فتح</button></div>`;const per=S.pper||'month',now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
   const a=per==='today'?d0.getTime():per==='month'?new Date(now.getFullYear(),now.getMonth(),1).getTime():per==='year'?new Date(now.getFullYear(),0,1).getTime():0,inR=t=>(t||0)>=a;
   const st=isStaff(),inv=S.sales.filter(s=>isInvoice(s)&&inR(s.date)&&(!st||s.by===S.who)),sales=inv.reduce((x,s)=>x+s.total,0);
   let goods=0;inv.forEach(s=>saleItems(s).forEach(i=>{const pp=S.inv.find(x=>x.id===i.partId);if(pp&&!pp.carId&&pp.cost>0)goods+=pp.cost*(i.qty||1)}));
@@ -1812,6 +1814,10 @@ function importParts(){let data=null;
 }
 
 // ================== الأحداث ==================
+const prOpen=()=>{const i=$('#prpin');if(!i)return;if(i.value===S.pin){PROFIT_OK=true;render()}else{$('#prerr').textContent='الرمز غلط';i.value='';i.focus()}};
+document.addEventListener('click',e=>{if(e.target.id==='prgo')prOpen()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PROFIT_OK){PROFIT_OK=false;if(S.tab==='profit')render()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='prpin'&&e.key==='Enter')prOpen()});
 document.addEventListener('click',e=>{const y=e.target.closest('[data-ycar],[data-ypadd],[data-ypdel]');if(!y)return;e.stopPropagation();
   if(y.dataset.ycar!==undefined){S.ycar=y.dataset.ycar||null;render();window.scrollTo(0,0);return}
   const c=S.cars.find(x=>x.id===S.ycar);if(!c)return;
@@ -1824,7 +1830,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reserve],[
   if(d.mimg!==undefined){e.stopPropagation();const k=S.bMake+'|'+d.mimg;pickImage(im=>{S.mimg[k]=im;render();toast('تم حفظ صورة الموديل')});return}
   const ctr=()=>document.querySelectorAll('.strip .tile.on').forEach(x=>x.scrollIntoView({inline:'center',block:'nearest'}));if(d.bm!==undefined){S.bMake=d.bm;S.bModel='';render();ctr();return}
   if(d.bmo!==undefined){S.bModel=d.bmo;render();ctr();return}
-  if(d.tab){if(S.tab===d.tab)S.ycar=null;S.tab=d.tab;render();window.scrollTo(0,0)}
+  if(d.tab){if(S.tab===d.tab)S.ycar=null;if(d.tab!=='profit')PROFIT_OK=false;S.tab=d.tab;render();window.scrollTo(0,0)}
   else if(d.src){S.src=d.src;render()}
   else if(d.part)partDetails(d.part);
   else if(d.cat)dismantle(d.cat);
