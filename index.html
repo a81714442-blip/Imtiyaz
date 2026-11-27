@@ -90,6 +90,7 @@ tr.tot td{background:#eef0f3;font-weight:800}
 .bub img{max-width:200px;border-radius:10px;display:block;margin-top:4px}
 .badge{background:var(--bad);color:#fff;border-radius:10px;font-size:10px;padding:0 5px;margin-inline-start:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid.mk{grid-template-columns:repeat(3,1fr);gap:8px}.grid.mk .tile{padding:8px 4px;border-radius:12px}.grid.mk .tile svg{height:34px}.grid.mk .tile img{height:52px!important}.grid.mk .tile b{font-size:12.5px}.grid.mk .tile .mute{font-size:10.5px}
 .tile{background:#fff;border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.05);border:0;font:inherit}
 .tile .e{font-size:34px;display:block;margin-bottom:4px}.tile b{display:block;font-size:14.5px}.tile span.mute{font-size:11.5px;display:block;margin-top:3px;line-height:1.35}
 .hero{background:linear-gradient(135deg,#0b3d91,#1976d2);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
@@ -236,7 +237,7 @@ body.owner{background:var(--obg);color:var(--otext)}
 .chipc i{width:10px;height:10px;border-radius:50%;border:1px solid #999;display:inline-block}
 .omute{color:var(--omute);font-size:12px}
 .prow{display:flex;justify-content:space-between;font-size:12px;margin-top:9px}
-.obar{height:6px;background:var(--oin);border-radius:4px;overflow:hidden;margin-top:4px}
+.obar{height:6px;background:var(--oin,#8883);border-radius:4px;overflow:hidden;margin-top:4px}
 .obar i{display:block;height:100%;background:#3b82f6;border-radius:4px}
 .obar.warn i{background:#f59e0b}.obar.ok i{background:#22c55e}
 .trio{display:flex;background:var(--oin);border-radius:10px;margin-top:10px;padding:8px 4px;text-align:center}
@@ -622,20 +623,20 @@ function modal(html,center){const m=document.createElement('div');m.className='m
 const closeAll=()=>$('#modals').innerHTML='';
 
 // ================== الواجهة ==================
-function tabs(){const nw=S.orders.filter(o=>o.status==='جديد').length;return S.owner?[['store','🏪','المتجر'],['yard','🚗','السيارات المستعملة'],['orders','📥','الطلبات',nw],['shop','🔧','الورشة'],['cash','💰','الخزينة']]:[['home','🏠','الرئيسية'],['store','⚙️','قطع الغيار'],['my','🧾','طلباتي'],['chat','💬','الرد الآلي']]}
+function tabs(){const nw=S.orders.filter(o=>o.status==='جديد').length;if(S.owner)return isStaff()?[['store','⚙️','قطع الغيار'],['profit','🧾','مبيعاتي']]:[['store','⚙️','قطع الغيار'],['incoming','📥','الوارد'],['profit','💰','أرباحي ومبيعاتي']];return S.owner?[['store','🏪','المتجر'],['yard','🚗','السيارات المستعملة'],['orders','📥','الطلبات',nw],['shop','🔧','الورشة'],['cash','💰','الخزينة']]:[['home','🏠','الرئيسية'],['store','⚙️','قطع الغيار'],['my','🧾','طلباتي'],['chat','💬','الرد الآلي']]}
 function render(){
-  if(S.owner){document.body.classList.remove('locked');renderOwner();save();return}document.body.classList.remove('owner','odark');
-  if(CFG.internal!==false){renderLocked();return}document.body.classList.remove('locked');
+  if(S.owner&&S.view==='panel'){document.body.classList.remove('locked');renderOwner();save();return}document.body.classList.remove('owner','odark');
+  if(!S.owner&&CFG.internal!==false){renderLocked();return}document.body.classList.remove('locked');
   document.body.classList.toggle('cdark',S.ctheme!=='light');document.body.classList.toggle('clight',S.ctheme==='light');$('#thBtn').textContent=S.ctheme==='light'?'🌙':'☀️';
   document.documentElement.dir=lang==='ar'?'rtl':'ltr';
 
   $('#langBtn').textContent=lang==='ar'?'EN':'ع';
   $('#lockBtn').textContent=S.owner?'🔓':'🔒';$('#lockBtn').className='hbtn'+(S.owner?' on':'');
   $('#wsBtn').style.display=S.owner?'':'none';$('#wsBtn').textContent=t(S.ws?'جملة':'قطاعي');$('#wsBtn').className='hbtn'+(S.ws?' on':'');
-  if(!tabs().some(x=>x[0]===S.tab)&&S.tab!=='sec')S.tab=S.owner?'store':'home';if(S.tab==='sec'&&S.owner)S.tab='store';
+  if(!tabs().some(x=>x[0]===S.tab)&&S.tab!=='sec')S.tab=S.owner?'store':'home';if(S.tab==='sec'&&S.owner)S.tab='store';if(S.owner)$('#main').classList.add('ownstore');else $('#main').classList.remove('ownstore');
   const pend=S.reqs.filter(r=>r.status==='بانتظار التسعير').length;
   $('#nav').innerHTML=tabs().map(([k,i,l,c])=>`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${t(l)}${c?`<span class="badge">${c}</span>`:''}</button>`).join('');
-  const r={home:rHome,sec:rSec,my:rMy,orders:rOrders,store:rStore,yard:rYard,chat:rChat,shop:rShop,cash:rCash}[S.tab];$('#main').innerHTML=r();
+  const r={home:rHome,sec:rSec,my:rMy,orders:rOrders,store:rStore,yard:rYard,chat:rChat,shop:rShop,cash:rCash,incoming:rIncoming,profit:rProfit}[S.tab];$('#main').innerHTML=r();
   if(S.tab==='chat'){window.scrollTo(0,document.body.scrollHeight)}
   save();
 }
@@ -750,20 +751,45 @@ function partsList(items){return `${items.length?items.map(p=>`<div class="card 
       <div class="mute">${esc(p.car)}</div>${S.owner?`<div class="mute">رقم القطعة: <span class="ltr">${esc(p.oem)}</span></div>`:''}
       <div><span class="tag ${p.src==='مستعمل'?'used':'new'}">${t(p.src)}</span>${S.owner?`<span class="tag">${esc(p.shelf)}</span>`:''}<span class="tag ${p.qty>0?'':'out'}">${p.qty>0?(S.owner?'الكمية: '+p.qty:'متوفر'):'نفدت'}</span></div></div>
     <div style="text-align:center"><div class="price">${money(priceOf(p))}</div><div class="mute">${t(S.ws?'جملة':'قطاعي')}</div></div></div>`).join(''):'<div class="card mute">ما فيش قطع متوفرة هنا حالياً — اسأل عليها في الرد الآلي ونجيبوهالك.</div>'}`}
+// ---------- الوارد (للمالك) ----------
+function rIncoming(){const cars=[...S.cars].sort((a,b)=>b.date-a.date).slice(0,15);
+  return `<h2>📥 الوارد</h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr"><button class="tile" data-o="addCar"><span style="font-size:28px">🚗</span><b>سيارة جديدة</b></button><button class="tile" data-o="newPart"><span style="font-size:28px">🔧</span><b>قطعة / بضاعة</b></button><button class="tile" data-o="importParts"><span style="font-size:28px">📥</span><b>من Excel</b></button></div>
+  <h2>آخر السيارات اللي دخلت</h2>${cars.length?cars.map(c=>{const k=carCost(c),r=carRev(c.id),rp=k?Math.min(100,r/k*100):0,av=cParts(c.id).filter(p=>p.qty>0).length;return `<div class="card" data-o="openCar" data-id="${c.id}" style="cursor:pointer">
+   <div class="row"><b class="grow">${esc(c.make||'')} ${esc(c.model||c.title)} ${c.year||''}</b><span class="mute">${fmtD(c.date)}</span></div>
+   <div class="row mute"><span class="grow">حقها: <b>${num(k)}</b> د.ل • بعت منها: <b>${num(r)}</b> د.ل</span><span>${av} قطعة متوفرة</span></div>
+   <div class="obar ${rp>=100?'ok':rp<50?'warn':''}" style="margin-top:6px"><i style="width:${rp}%"></i></div><div class="mute" style="font-size:12px">${r>=k&&k?'✅ رجع حقها كامل — الباقي ربح':'رجع '+rp.toFixed(0)+'% من حقها'}</div></div>`}).join(''):'<div class="card mute">ما دخلتش سيارات بعد — اضغط «سيارة جديدة»</div>'}`}
+// ---------- أرباحي ومبيعاتي (للمالك) ----------
+function rProfit(){const per=S.pper||'month',now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
+  const a=per==='today'?d0.getTime():per==='month'?new Date(now.getFullYear(),now.getMonth(),1).getTime():per==='year'?new Date(now.getFullYear(),0,1).getTime():0,inR=t=>(t||0)>=a;
+  const st=isStaff(),inv=S.sales.filter(s=>isInvoice(s)&&inR(s.date)&&(!st||s.by===S.who)),sales=inv.reduce((x,s)=>x+s.total,0);
+  let goods=0;inv.forEach(s=>saleItems(s).forEach(i=>{const pp=S.inv.find(x=>x.id===i.partId);if(pp&&!pp.carId&&pp.cost>0)goods+=pp.cost*(i.qty||1)}));
+  const buys=S.cars.filter(c=>inR(c.date)).reduce((x,c)=>x+carBuy(c),0),exps=S.exp.filter(e=>inR(e.date)).reduce((x,e)=>x+e.a,0);
+  const cost=buys+exps+goods,profit=sales-cost;
+  const items=[];inv.forEach(s=>saleItems(s).forEach(i=>items.push({n:i.name||(S.inv.find(x=>x.id===i.partId)||{}).name||s.title,p:i.price,d:s.date})));items.sort((x,y)=>y.d-x.d);
+  const pers=[['today','اليوم'],['month','هذا الشهر'],['year','هذه السنة'],['all','الكل']];
+  if(st)return `<h2>🧾 مبيعاتي — ${esc(S.who)}</h2><div class="chips">${pers.map(([k,t])=>`<button class="chip ${per===k?'on':''}" data-o="pper" data-id="${k}">${t}</button>`).join('')}</div>
+  <div class="card" style="text-align:center"><div class="mute">مبيعاتي</div><div class="price" style="font-size:22px">${num(sales)} د.ل</div><div class="mute">${inv.length} فاتورة</div></div>
+  <h2>آخر المبيعات</h2>${items.length?`<div class="card">${items.slice(0,30).map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #8882"><span class="grow">${esc(x.n||'')}</span><b>${num(x.p)} د.ل</b><span class="mute" style="margin-inline-start:8px;font-size:12px">${fmtD(x.d)}</span></div>`).join('')}</div>`:'<div class="card mute">ما فيش مبيعات</div>'}`;
+  return `<h2>💰 أرباحي ومبيعاتي</h2><div class="chips">${pers.map(([k,t])=>`<button class="chip ${per===k?'on':''}" data-o="pper" data-id="${k}">${t}</button>`).join('')}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div class="card" style="text-align:center"><div class="mute">المبيعات</div><div class="price" style="font-size:22px">${num(sales)} د.ل</div><div class="mute">${inv.length} فاتورة</div></div>
+   <div class="card" style="text-align:center"><div class="mute">الصافي</div><div class="price" style="font-size:22px;color:${profit>=0?'#16a34a':'#dc2626'}">${num(profit)} د.ل</div><div class="mute">المبيعات ناقص اللي صرفته</div></div></div>
+  <div class="card"><div class="row"><span class="grow">🚗 شراء سيارات</span><b>${num(buys)} د.ل</b></div><div class="row"><span class="grow">💸 مصاريف</span><b>${num(exps)} د.ل</b></div>${goods?`<div class="row"><span class="grow">📦 تكلفة البضاعة الجديدة المباعة</span><b>${num(goods)} د.ل</b></div>`:''}<div class="row" style="margin-top:6px;padding-top:6px;border-top:1px solid #8883"><span class="grow">🔧 قيمة القطع الباقية للبيع</span><b style="color:#16a34a">${num(S.inv.filter(x=>x.qty>0).reduce((t,x)=>t+x.price*x.qty,0))} د.ل</b></div></div>
+  <h2>آخر المبيعات</h2>${items.length?`<div class="card">${items.slice(0,30).map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #8882"><span class="grow">${esc(x.n||'')}</span><b>${num(x.p)} د.ل</b><span class="mute" style="margin-inline-start:8px;font-size:12px">${fmtD(x.d)}</span></div>`).join('')}</div>`:'<div class="card mute">ما فيش مبيعات في الفترة هذي</div>'}`}
 function rStore(){
   const q=S.q.trim(),bm=S.bMake,bmo=S.bModel,srcF=p=>S.src==='الكل'||p.src===S.src;
   const top=`<input id="storeq" placeholder="🔍 بحث" value="${esc(S.q)}">
   <div class="chips">${['الكل','مستعمل','جديد'].map(s=>`<button class="chip ${S.src===s?'on':''}" data-src="${s}">${t(s)}</button>`).join('')}
-  ${S.owner?`<button class="chip" data-act="addPart">➕ ${t('قطعة جديدة')}</button>`:''}</div>`;
+  ${S.owner&&!isStaff()?`<button class="chip" data-act="addPart">➕ ${t('قطعة جديدة')}</button>`:''}</div>`;
   if(q){const r=searchSmart(S.q,S.src);return top+(r.length?partsList(r):`<div class="card" style="text-align:center;font-weight:700">لا يتوفر ❌</div>`)}
   const crumb=`<div class="chips"><button class="btn sm g" data-bm="">🚘 كل الشركات</button>${bm?`<button class="btn sm ${bmo?'g':''}" data-bm="${esc(bm)}">${esc(bm)}</button>`:''}${bmo?`<button class="btn sm">${esc(bmo)}</button>`:''}</div>`;
   if(!bm){const makes=[...new Set([...Object.keys(MAKES),...CATALOG.map(c=>c.make)])];
     const cnt=m=>S.inv.filter(p=>p.qty>0&&srcF(p)&&makeOf(p)===m).length;makes.sort((a,b)=>cnt(b)-cnt(a));
-    return top+`<h2 style="margin-top:4px">اختار نوع السيارة</h2><div class="grid">${makes.map(m=>`<button class="tile" data-bm="${esc(m)}">${carSvg(m)}<b>${esc(m)}</b><span class="mute">${MAKES[m]?MAKES[m][0]:''}${cnt(m)?` • ${cnt(m)} قطعة`:''}</span></button>`).join('')}</div>`}
+    return top+`<h2 style="margin-top:4px">اختار نوع السيارة</h2><div class="grid mk">${makes.map(m=>`<button class="tile" data-bm="${esc(m)}">${carSvg(m)}<b>${esc(m)}</b><span class="mute">${MAKES[m]?MAKES[m][0]:''}${cnt(m)?` • ${cnt(m)} قطعة`:''}</span></button>`).join('')}</div>`}
   if(!bmo){const ms=modelsOf(bm);const cnt=mo=>S.inv.filter(p=>p.qty>0&&srcF(p)&&partInModel(p,bm,mo)).length;
-    return top+crumb+`<h2>موديلات ${esc(bm)}</h2><div class="grid">${ms.map(mo=>{const im=S.mimg&&S.mimg[bm+'|'+mo];return `<div class="tile" data-bmo="${esc(mo)}" style="cursor:pointer;position:relative">
+    return top+crumb+`<h2>موديلات ${esc(bm)}</h2><div class="grid mk">${ms.map(mo=>{const im=S.mimg&&S.mimg[bm+'|'+mo];return `<div class="tile" data-bmo="${esc(mo)}" style="cursor:pointer;position:relative">
       ${im?`<img src="${im}" style="width:100%;height:86px;object-fit:cover;border-radius:10px">`:carSvg(bm+mo,true)}<b>${esc(mo)}</b><span class="mute">${cnt(mo)?cnt(mo)+' قطعة متوفرة':'اطلبها'}</span>
-      ${S.owner?`<button class="btn sm g" data-mimg="${esc(mo)}" style="position:absolute;top:6px;inset-inline-start:6px;padding:3px 7px">📷</button>`:''}</div>`}).join('')}</div>
+      ${S.owner&&!isStaff()?`<button class="btn sm g" data-mimg="${esc(mo)}" style="position:absolute;top:6px;inset-inline-start:6px;padding:3px 7px">📷</button>`:''}</div>`}).join('')}</div>
       <br><button class="btn o full" data-bmo="__all">كل قطع ${esc(bm)}</button>`}
   const items=S.inv.filter(p=>srcF(p)&&(bmo==='__all'?makeOf(p)===bm:partInModel(p,bm,bmo)));
   return top+crumb+`<h2>قطع ${esc(bm)} ${bmo==='__all'?'':esc(bmo)}</h2>`+partsList(items);
@@ -771,11 +797,11 @@ function rStore(){
 function partDetails(id){
   const p=S.inv.find(x=>x.id===id);if(!p)return;
   const m=modal(`${p.img?`<img class="bigimg" src="${p.img}" alt="">`:''}
-  ${S.owner?`<div class="chips"><button class="btn sm o" id="ph">📷 ${p.img?'تغيير الصورة':'إضافة صورة'}</button>${p.img?'<button class="btn sm g" id="rmph">حذف الصورة</button>':''}<button class="btn sm o" id="ep">💲 تعديل الأسعار</button></div>`:''}
+  ${S.owner&&!isStaff()?`<div class="chips"><button class="btn sm o" id="ph">📷 ${p.img?'تغيير الصورة':'إضافة صورة'}</button>${p.img?'<button class="btn sm g" id="rmph">حذف الصورة</button>':''}<button class="btn sm o" id="ep">💲 تعديل الأسعار</button></div>`:''}
   <h3>${esc(p.name)}</h3><div class="mute">${esc(p.en)} • ${esc(p.cat)}</div>
-  <p>السيارة: ${esc(p.car)}<br>${S.owner?`رقم القطعة (OEM): <span class="ltr">${esc(p.oem)}</span> <button class="btn sm g" id="eo">✏️ تعديل</button><br>${p.alt&&p.alt.length?`أرقام بديلة: <span class="ltr">${esc(p.alt.join(', '))}</span><br>`:''}`:''}
+  <p>السيارة: ${esc(p.car)}<br>${S.owner?`رقم القطعة (OEM): <span class="ltr">${esc(p.oem)}</span> ${isStaff()?'':'<button class="btn sm g" id="eo">✏️ تعديل</button>'}<br>${p.alt&&p.alt.length?`أرقام بديلة: <span class="ltr">${esc(p.alt.join(', '))}</span><br>`:''}`:''}
   ${S.owner?`المكان: ${esc(p.shelf)}<br>`:''}الحالة: ${esc(p.src)}${S.owner?' • الكمية: '+p.qty:''}<br>${esc(p.desc)}</p>
-  <p><b>${S.owner?`قطاعي: ${money(p.price)} | جملة: ${money(p.whole)}${p.cost>0?' | شراء: '+money(p.cost):''}`:`السعر: ${money(p.price)}`}</b></p>
+  <p><b>${S.owner?`قطاعي: ${money(p.price)} | جملة: ${money(p.whole)}${p.cost>0&&!isStaff()?' | شراء: '+money(p.cost):''}`:`السعر: ${money(p.price)}`}</b></p>
   ${S.owner?`<button class="btn full" id="sell" ${p.qty<=0?'disabled':''}>${p.qty>0?'🧾 بيع بـ '+money(priceOf(p)):'نفدت الكمية'}</button>`:`<button class="btn full" id="buy" ${p.qty<=0?'disabled':''}>🛒 اطلب القطعة (استلام أو توصيل)</button><br><br><button class="btn o full" id="ask">💬 اسأل عليها في الرد الآلي</button>`}`);
   m.querySelector('#ph')?.addEventListener('click',()=>pickImage(d=>{p.img=d;render();m.remove();partDetails(p.id);toast('تم حفظ الصورة')}));
   m.querySelector('#rmph')?.addEventListener('click',()=>{delete p.img;render();m.remove();partDetails(p.id)});
@@ -1144,9 +1170,9 @@ function addExp(){const m=modal(`<h3>مصروف جديد</h3><label class="f">ا
 
 // ---------- المالك ----------
 function pinLogin(v){
-  if(v===S.pin){S.owner=true;S.role='owner';S.who='المالك';if(!S.seeded&&!S.cars.length&&!dbOn())seedDemo();O.page='dash';render();return true}
+  if(v===S.pin){S.owner=true;S.role='owner';S.who='المالك';if(!S.seeded&&!S.cars.length&&!dbOn())seedDemo();O.page='dash';S.view='store';S.tab='store';render();return true}
   const em=(S.emps||[]).find(x=>x.active!==false&&x.pin===v);
-  if(em){S.owner=true;S.role='staff';S.who=em.name;S.ws=false;O.page='pos';render();toast('مرحبتين '+em.name+' 👋');return true}
+  if(em){S.owner=true;S.role='staff';S.who=em.name;S.ws=false;O.page='pos';S.view='store';S.tab='store';render();toast('مرحبتين '+em.name+' 👋');return true}
   return false}
 // شاشة الدخول (النسخة الداخلية: المالك والموظفين بس)
 function renderLocked(){document.body.classList.add('locked','cdark');document.body.classList.remove('clight');
@@ -1160,8 +1186,9 @@ function renderLocked(){document.body.classList.add('locked','cdark');document.b
   const go=()=>{const v=$('#lkp').value;if(!pinLogin(v)){$('#lke').textContent='الرمز غلط';$('#lkp').value=''}};
   $('#lkgo').onclick=go;$('#lkp').onkeydown=e=>{if(e.key==='Enter')go()};if($('#lkdb'))$('#lkdb').onclick=dbModal;setTimeout(()=>{const e=$('#lkp');e&&e.focus()},50)}
 function lock(){
-  if(S.owner){const m=modal(`<h3>وضع المالك</h3><button class="btn g full" id="cp">🔑 تغيير الرمز السري</button><br><br><button class="btn full" id="out">🚪 خروج من وضع المالك</button>`);
-    m.querySelector('#out').onclick=()=>{S.owner=false;S.ws=false;S.tab='store';m.remove();render()};
+  if(S.owner){const m=modal(`<h3>وضع المالك</h3><button class="btn o full" id="pnl">${isStaff()?'🧾 منظومة البيع':'📊 لوحة التحكم الكاملة (السيارات، المصاريف، الإعدادات)'}</button><br><br><button class="btn g full" id="cp">🔑 تغيير الرمز السري</button><br><br><button class="btn full" id="out">🚪 خروج من وضع المالك</button>`);
+    m.querySelector('#out').onclick=()=>{S.owner=false;S.role='';S.ws=false;S.tab='store';m.remove();render()};
+    m.querySelector('#pnl').onclick=()=>{S.view='panel';O.page=isStaff()?'pos':'dash';m.remove();render()};
     m.querySelector('#cp').onclick=()=>{m.remove();const k=modal(`<h3>رمز سري جديد</h3><input id="p" type="password" inputmode="numeric" maxlength="8"><div class="err" id="e"></div><br><button class="btn full" id="ok">حفظ</button>`,true);
       k.querySelector('#ok').onclick=()=>{const v=k.querySelector('#p').value;if(v.length<4){k.querySelector('#e').textContent='4 أرقام على الأقل';return}S.pin=v;save();k.remove();toast('تم تغيير الرمز')}};return}
   const m=modal(`<h3>🔒 دخول المالك أو الموظف</h3><p class="mute">رمز المالك التجريبي: 1234${(S.emps||[]).length?'':' • الموظفين يتزادوا من الإعدادات'}</p><input id="p" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:22px;letter-spacing:6px"><div class="err" id="e"></div><br><button class="btn full" id="ok">دخول</button>`,true);
@@ -1176,6 +1203,7 @@ function lock(){
 const isStaff=()=>S.owner&&S.role==='staff';
 const STAFF_PAGES=['pos','chat','cars','car','parts','orders','shop'];
 const OWNER_ONLY=['dbLink','dbCode','dbOff','aiKey','custToggle','importParts','addCar','editPart','addPartCar','carExp','editCar','sellRest','delCar','newExp','delExp','payDebt','pin','backup','restore','seed','wipe','expCars','expParts','expInv','expFin','retInv','shiftLog','newPart','partNames','ws','addEmp','delEmp','togEmp','carPhotos'];
+const SM=()=>S.simple!==false,SM_HIDE=['inv','debts','orders','shop'];
 const OWN_NAV=[['dash','📊','لوحة التحكم'],['pos','🧾','منظومة البيع'],['chat','💬','الرد الآلي'],['cars','🚗','السيارات والساحة'],['parts','🔧','القطع المتوفرة / المباعة'],['inv','🧾','المبيعات والفواتير'],
   ['fin','💰','الجرد المالي والأرباح'],['exp','💸','المصاريف'],['debts','📒','الديون والزبائن'],['orders','📥','طلبات الزبائن'],['shop','🛠️','الورشة والخدمات'],['set','⚙️','الإعدادات والنسخ']];
 let O={page:'dash',car:null,ctab:'avail',cq:'',q:'',f:{make:'',model:'',color:'',status:'',sort:'new'},view:'cards',
@@ -1210,9 +1238,9 @@ function renderOwner(){
   $('#own').innerHTML=`<aside class="side ${O.drawer?'open':''}">
     <div class="sbrand"><div class="lg">🚘</div><div class="frame"><b>مركز الامتياز</b><div class="en">AL-IMTIYAZ CENTER</div></div></div>
     <div class="qbtns">${isStaff()?`<div class="pill b" style="flex:1;text-align:center;padding:9px">👤 ${esc(S.who)} • موظف</div>`:'<button class="ob blue" data-o="addCar">+ سيارة</button>'}<button class="ob green" data-o="nav" data-id="pos">+ بيع قطعة</button></div>
-    <div class="snav">${OWN_NAV.filter(([k])=>!isStaff()||STAFF_PAGES.includes(k)).map(([k,i,l])=>`<button class="${O.page===k||(k==='cars'&&O.page==='car')?'on':''}" data-o="nav" data-id="${k}"><span>${i}</span>${l}${cnt[k]?`<span class="cnt ${k==='debts'?'r':''}">${cnt[k]}</span>`:''}</button>`).join('')}</div>
+    <div class="snav"><button data-o="storeview" style="background:#2563eb22"><span>🏪</span>واجهة المتجر</button>${OWN_NAV.filter(([k])=>(!isStaff()||STAFF_PAGES.includes(k))&&!(SM()&&SM_HIDE.includes(k))).map(([k,i,l])=>`<button class="${O.page===k||(k==='cars'&&O.page==='car')?'on':''}" data-o="nav" data-id="${k}"><span>${i}</span>${l}${cnt[k]?`<span class="cnt ${k==='debts'?'r':''}">${cnt[k]}</span>`:''}</button>`).join('')}</div>
     <div class="sfoot"><button class="ob" data-o="theme">${S.theme==='light'?'🌙 الوضع الليلي':'☀️ الوضع النهاري'}</button><button class="ob" data-o="logout" title="خروج">🚪</button></div></aside>
-  <div class="omain"><div class="otop"><button class="ob hamb" data-o="drawer">☰</button>
+  <div class="omain"><div class="otop"><button class="ob hamb" data-o="drawer">☰</button><button class="ob" data-o="storeview" title="واجهة المتجر">🏪</button>
     ${syncChip()}<div class="gs"><input id="gq" placeholder="🔍 ابحث عن سيارة أو قطعة أو زبون..." autocomplete="off"><div id="gres"></div></div>
     ${isStaff()?'':'<button class="ob blue" data-o="addCar">+ <span class="tb-txt">سيارة</span>🚗</button>'}<button class="ob green" data-o="nav" data-id="pos">🧾 <span class="tb-txt">بيع</span>${posC().items.length?` (${posC().items.length})`:''}</button></div>
     <div class="ocontent">${pages[O.page]()}</div></div>${O.drawer?'<div class="scrim" data-o="drawer"></div>':''}`;
@@ -1231,14 +1259,19 @@ function oDash(){
     <div class="kpi"><small>مبيعات اليوم <span>🧾</span></small><b class="b">${num(today.reduce((a,s)=>a+s.total,0))} د.ل</b><span>${today.length} فاتورة</span></div>
     <div class="kpi"><small>سيارات في الساحة <span>🚗</span></small><b>${yard.length}</b><span>من أصل ${S.cars.length} سيارة</span></div>
     <div class="kpi"><small>قطع متوفرة للبيع <span>🔧</span></small><b class="g">${avail.length}</b><span>قيمتها المتوقعة ${num(val)} د.ل</span></div>
-    <div class="kpi"><small>ديون عند الزباين <span>📒</span></small><b class="o">${num(debt)} د.ل</b><span>${Object.values(S.debts).filter(v=>v>0).length} زبون</span></div></div>
-  <div class="two">
-    <div class="opanel"><b>📥 طلبات زبائن جديدة (${nw.length})</b>${nw.length?nw.slice(0,5).map(o=>`<div class="ln" style="cursor:pointer" data-o="nav" data-id="orders"><span>${sec(o.sec).i} ${esc(o.title)} — ${esc(o.name)}</span><span class="omute">${fmtD(o.date)}</span></div>`).join(''):'<div class="omute" style="margin-top:8px">ما فيش طلبات جديدة</div>'}</div>
+    ${SM()?'':`<div class="kpi"><small>ديون عند الزباين <span>📒</span></small><b class="o">${num(debt)} د.ل</b><span>${Object.values(S.debts).filter(v=>v>0).length} زبون</span></div>`}</div>
+  <div class="${SM()?'':'two'}">
+    ${SM()?'':`<div class="opanel"><b>📥 طلبات زبائن جديدة (${nw.length})</b>${nw.length?nw.slice(0,5).map(o=>`<div class="ln" style="cursor:pointer" data-o="nav" data-id="orders"><span>${sec(o.sec).i} ${esc(o.title)} — ${esc(o.name)}</span><span class="omute">${fmtD(o.date)}</span></div>`).join(''):'<div class="omute" style="margin-top:8px">ما فيش طلبات جديدة</div>'}</div>`}
     <div class="opanel"><b>💰 أقرب سيارات لاسترداد رأس مالها</b>${near.length?near.map(x=>`<div style="cursor:pointer;margin-top:8px" data-o="openCar" data-id="${x.c.id}"><div class="prow" style="margin:0"><span>${esc(x.c.title)}</span><span>${(x.r/x.k*100).toFixed(0)}%</span></div><div class="obar warn"><i style="width:${x.r/x.k*100}%"></i></div></div>`).join(''):'<div class="omute" style="margin-top:8px">—</div>'}</div></div>
-  <div class="opanel"><div class="row"><b class="grow">🧾 آخر الفواتير</b><button class="ob sm" data-o="nav" data-id="inv">الكل</button></div><br>${invTable(S.sales.filter(isInvoice).slice(0,5))}</div>`}
+  <div class="opanel"><div class="row"><b class="grow">🧾 آخر الفواتير</b>${SM()?'':'<button class="ob sm" data-o="nav" data-id="inv">الكل</button>'}</div><br>${invTable(S.sales.filter(isInvoice).slice(0,5))}</div>`}
 
 // ---------- السيارات والساحة ----------
-function carCard(c){const ps=cParts(c.id),sold=ps.filter(p=>p.qty<=0).length,rem=ps.length-sold,cost=carCost(c),rev=carRev(c.id),net=rev-cost,pp=ps.length?sold/ps.length*100:0,rp=cost?Math.min(100,rev/cost*100):0,st=carStatus(c);
+function carCardS(c){const ps=cParts(c.id),sold=ps.filter(p=>p.qty<=0).length,rem=ps.length-sold,cost=carCost(c),rev=carRev(c.id),rp=cost?Math.min(100,rev/cost*100):0,st=carStatus(c);
+  return `<div class="ccard" data-o="openCar" data-id="${c.id}"><div class="cimg">${c.img?`<img src="${c.img}" alt="">`:`<div class="cph">🚗</div>`}<span class="cst ${st==='مباعة بالكامل'?'done':''}">${st}</span></div>
+  <div class="cbody"><b style="font-size:16px">${esc(c.make||'')} ${esc(c.model||c.title)} <span class="yr">${c.year||''}</span></b>
+  <div class="prow"><span>🟢 متوفرة <b class="g">${rem}</b> • 🔵 مباعة <b class="b">${sold}</b></span></div>
+  ${isStaff()?'':`<div class="prow"><span>💰 رجع من حقها</span><span>${rp.toFixed(0)}%</span></div><div class="obar ${rp>=100?'ok':rp<50?'warn':''}"><i style="width:${rp}%"></i></div>`}</div></div>`}
+function carCard(c){if(SM())return carCardS(c);const ps=cParts(c.id),sold=ps.filter(p=>p.qty<=0).length,rem=ps.length-sold,cost=carCost(c),rev=carRev(c.id),net=rev-cost,pp=ps.length?sold/ps.length*100:0,rp=cost?Math.min(100,rev/cost*100):0,st=carStatus(c);
   return `<div class="ccard" data-o="openCar" data-id="${c.id}">
   <div class="cimg">${c.img?`<img src="${c.img}" alt="">`:`<div class="cph">🚗<div>${esc(c.make||'')} • ${c.year||''}</div></div>`}<span class="cid">${c.id}</span><span class="cst ${st==='مباعة بالكامل'?'done':''}">${st}</span></div>
   <div class="cbody"><div class="row"><b class="grow" style="font-size:15.5px">${esc(c.make||'')} ${esc(c.model||c.title)} <span class="yr">${c.year||''}</span></b>${c.color?`<span class="chipc"><i style="background:${colorHex(c.color)}"></i>${esc(c.color)}</span>`:''}</div>
@@ -1250,13 +1283,13 @@ function filteredCars(){const f=O.f,n=norm(O.q);let l=S.cars.filter(c=>(!f.make|
   &&(!n||norm(`${c.title} ${c.make} ${c.model} ${c.year} ${c.color} ${c.vin} ${c.id} ${c.loc}`).includes(n)||cParts(c.id).some(p=>norm(p.name).includes(n))));
   const k={new:(a,b)=>b.date-a.date,old:(a,b)=>a.date-b.date,profit:(a,b)=>(carRev(b.id)-carCost(b))-(carRev(a.id)-carCost(a)),cost:(a,b)=>carCost(b)-carCost(a)};return l.sort(k[f.sort]||k.new)}
 function oCars(){const l=filteredCars(),uniq=a=>[...new Set(a.filter(Boolean))];
-  return `<div class="ohd"><div><h1>السيارات في الساحة (${S.cars.length})</h1><p>تصفّح السيارات حسب النوع والموديل واللون، وتابع القطع المباعة والمتبقية لكل سيارة</p></div>
-   <div class="acts">${isStaff()?'':`<button class="ob" data-o="expCars">📤 تصدير Excel</button><button class="ob" data-o="view">${O.view==='cards'?'📋 عرض جدول':'🗂️ عرض كروت'}</button><button class="ob blue" data-o="addCar">+ إضافة سيارة جديدة</button>`}</div></div>
-  <div class="opanel filters"><input class="big" id="carq" placeholder="بحث بالنوع، الطراز، اللون، الكود، الشاصي..." value="${esc(O.q)}">
+  return `<div class="ohd"><div><h1>السيارات في الساحة (${S.cars.length})</h1>${SM()?'':'<p>تصفّح السيارات حسب النوع والموديل واللون، وتابع القطع المباعة والمتبقية لكل سيارة</p>'}</div>
+   <div class="acts">${isStaff()?'':SM()?'<button class="ob blue" data-o="addCar">+ سيارة</button>':`<button class="ob" data-o="expCars">📤 تصدير Excel</button><button class="ob" data-o="view">${O.view==='cards'?'📋 عرض جدول':'🗂️ عرض كروت'}</button><button class="ob blue" data-o="addCar">+ إضافة سيارة جديدة</button>`}</div></div>
+  <div class="opanel filters"><input class="big" id="carq" placeholder="🔍 ابحث عن سيارة..." value="${esc(O.q)}">${SM()?'':`
    ${sel('make',uniq(S.cars.map(c=>c.make)),O.f.make,'كل الأنواع')}${sel('model',uniq(S.cars.filter(c=>!O.f.make||c.make===O.f.make).map(c=>c.model)),O.f.model,'كل الموديلات')}
    ${sel('color',uniq(S.cars.map(c=>c.color)),O.f.color,'كل الألوان')}${sel('status',['تحت التقطيع / متوفرة','مباعة بالكامل'],O.f.status,'كل الحالات')}
-   <select data-of="sort">${(isStaff()?[['new','الأحدث إضافة'],['old','الأقدم']]:[['new','الأحدث إضافة'],['old','الأقدم'],['profit','الأعلى ربحاً'],['cost','الأعلى تكلفة']]).map(([v,t])=>`<option value="${v}" ${O.f.sort===v?'selected':''}>${t}</option>`).join('')}</select></div>
-  ${!l.length?'<div class="opanel omute" style="text-align:center">ما فيش سيارات — اضغط «+ إضافة سيارة جديدة»</div>':(O.view==='cards'||isStaff())?`<div class="cgrid">${l.map(carCard).join('')}</div>`:
+   <select data-of="sort">${(isStaff()?[['new','الأحدث إضافة'],['old','الأقدم']]:[['new','الأحدث إضافة'],['old','الأقدم'],['profit','الأعلى ربحاً'],['cost','الأعلى تكلفة']]).map(([v,t])=>`<option value="${v}" ${O.f.sort===v?'selected':''}>${t}</option>`).join('')}</select>`}</div>
+  ${!l.length?'<div class="opanel omute" style="text-align:center">ما فيش سيارات — اضغط «+ إضافة سيارة جديدة»</div>':(O.view==='cards'||isStaff()||SM())?`<div class="cgrid">${l.map(carCard).join('')}</div>`:
   `<div class="otw"><table class="otbl"><tr><th>الكود</th><th>السيارة</th><th>اللون</th><th>المكان</th><th>القطع (مباع/الكل)</th><th>التكلفة</th><th>المبيعات</th><th>الاسترداد</th><th>الصافي</th><th>الحالة</th></tr>
    ${l.map(c=>{const ps=cParts(c.id),k=carCost(c),r=carRev(c.id);return `<tr class="click" data-o="openCar" data-id="${c.id}"><td class="ltr">${c.id}</td><td><b>${esc(c.title)}</b></td><td>${esc(c.color||'—')}</td><td>${esc(c.loc||'—')}</td><td>${ps.filter(p=>p.qty<=0).length} / ${ps.length}</td><td>${num(k)}</td><td class="b">${num(r)}</td><td>${k?(r/k*100).toFixed(1):0}%</td><td class="${r-k>=0?'g':'r'}">${num(r-k)}</td><td><span class="pill ${carStatus(c)==='مباعة بالكامل'?'':'g'}">${carStatus(c)}</span></td></tr>`}).join('')}</table></div>`}`}
 
@@ -1265,30 +1298,39 @@ function oCar(){const c=S.cars.find(x=>x.id===O.car);if(!c){O.page='cars';return
   const ps=cParts(c.id),av=ps.filter(p=>pStatus(p)==='avail'),sold=ps.filter(p=>p.qty<=0),rd=ps.filter(p=>p.qty>0&&p.st),ex=S.exp.filter(e=>e.carId===c.id);
   const invs=S.sales.filter(s=>saleItems(s).some(i=>i.carId===c.id));
   const k=carCost(c),r=carRev(c.id),n=norm(O.cq),fl=l=>n?l.filter(p=>norm(p.name+' '+p.cat).includes(n)):l;
-  const tabs=[['avail','🟢 القطع المتوفرة (ما تباعتش)',av.length],['sold','🔵 القطع المباعة',sold.length],['rd','🟡 محجوزة / تالفة',rd.length],...(isStaff()?[]:[['ei','💸 المصاريف والفواتير',ex.length+invs.length]])];
+  const tabs=SM()?[['avail','🟢 متوفرة',av.length],['sold','🔵 مباعة',sold.length]]:[['avail','🟢 القطع المتوفرة (ما تباعتش)',av.length],['sold','🔵 القطع المباعة',sold.length],['rd','🟡 محجوزة / تالفة',rd.length],...(isStaff()?[]:[['ei','💸 المصاريف والفواتير',ex.length+invs.length]])];
+  if(SM()&&!['avail','sold'].includes(O.ctab))O.ctab='avail';
   if(isStaff()&&O.ctab==='ei')O.ctab='avail';
   let body='';
-  if(O.ctab==='avail')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>التصنيف</th><th>الحالة الفنية</th><th>السعر المتوقع</th><th>إجراءات سريعة</th></tr>${fl(av).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.oem&&p.oem!=='بدون رقم'?`<div class="omute ltr" style="text-align:start">${esc(p.oem)}</div>`:''}</td><td><span class="pill">${esc(p.cat)}</span></td><td>${esc(p.cond||'سليمة')}</td><td><b>${num(p.price)} د.ل</b></td>
+  if(SM()&&O.ctab==='avail')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>السعر</th><th></th></tr>${fl(av).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><b>${num(p.price)} د.ل</b></td><td><div class="acts2"><button class="ob sm green" data-o="sellPart" data-id="${p.id}">⚡ بيع</button>${isStaff()?'':`<button class="ob ic sm" data-o="editPart" data-id="${p.id}">✏️</button>`}</div></td></tr>`).join('')||'<tr><td colspan="3" class="omute">ما فيش قطع متوفرة</td></tr>'}</table></div>`;
+  else if(O.ctab==='avail')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>التصنيف</th><th>الحالة الفنية</th><th>السعر المتوقع</th><th>إجراءات سريعة</th></tr>${fl(av).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.oem&&p.oem!=='بدون رقم'?`<div class="omute ltr" style="text-align:start">${esc(p.oem)}</div>`:''}</td><td><span class="pill">${esc(p.cat)}</span></td><td>${esc(p.cond||'سليمة')}</td><td><b>${num(p.price)} د.ل</b></td>
     <td><div class="acts2"><button class="ob sm green" data-o="sellPart" data-id="${p.id}">⚡ بيع</button><button class="ob sm" data-o="toCart" data-id="${p.id}">${posC().items.some(x=>x.id===p.id)?'✓ في الفاتورة':'+ للفاتورة'}</button>${isStaff()?'':`<button class="ob ic sm" data-o="editPart" data-id="${p.id}" title="تعديل">✏️</button>`}<button class="ob ic sm" data-o="reserve" data-id="${p.id}" title="حجز">⏳</button><button class="ob ic sm" data-o="damage" data-id="${p.id}" title="تالفة">⚠️</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="omute">ما فيش قطع متوفرة</td></tr>'}</table></div>`;
-  if(O.ctab==='sold')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>التصنيف</th><th>سعر البيع</th><th>التاريخ</th><th>الفاتورة</th><th>الزبون</th></tr>${fl(sold).map(p=>{const x=saleSold(p.id);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="pill">${esc(p.cat)}</span></td><td class="b"><b>${x?num(x.it.price):'—'} د.ل</b></td><td>${x?fmtD(x.s.date):'—'}</td><td class="ltr">${x?`<a href="#" data-o="viewInv" data-id="${x.s.id}">${x.s.id}</a>`:'—'}</td><td>${x?esc(x.s.cust||'زبون نقدي'):'—'}</td></tr>`}).join('')||'<tr><td colspan="6" class="omute">ما تباعتش أي قطعة بعد</td></tr>'}</table></div>`;
+  if(SM()&&O.ctab==='sold')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>بكم تباعت</th><th>التاريخ</th></tr>${fl(sold).map(p=>{const x=saleSold(p.id);return `<tr><td><b>${esc(p.name)}</b></td><td class="b"><b>${x?num(x.it.price):'—'} د.ل</b></td><td>${x?fmtD(x.s.date):'—'}</td></tr>`}).join('')||'<tr><td colspan="3" class="omute">ما تباعتش أي قطعة بعد</td></tr>'}</table></div>`;
+  else if(O.ctab==='sold')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>التصنيف</th><th>سعر البيع</th><th>التاريخ</th><th>الفاتورة</th><th>الزبون</th></tr>${fl(sold).map(p=>{const x=saleSold(p.id);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="pill">${esc(p.cat)}</span></td><td class="b"><b>${x?num(x.it.price):'—'} د.ل</b></td><td>${x?fmtD(x.s.date):'—'}</td><td class="ltr">${x?`<a href="#" data-o="viewInv" data-id="${x.s.id}">${x.s.id}</a>`:'—'}</td><td>${x?esc(x.s.cust||'زبون نقدي'):'—'}</td></tr>`}).join('')||'<tr><td colspan="6" class="omute">ما تباعتش أي قطعة بعد</td></tr>'}</table></div>`;
   if(O.ctab==='rd')body=`<div class="otw"><table class="otbl"><tr><th>القطعة</th><th>الحالة</th><th>السعر</th><th></th></tr>${fl(rd).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><span class="pill ${PST[p.st][1]}">${PST[p.st][0]}</span></td><td>${num(p.price)} د.ل</td><td><button class="ob sm" data-o="restore" data-id="${p.id}">↩️ رجّعها متوفرة</button>${p.st==='reserved'?` <button class="ob sm green" data-o="sellPart" data-id="${p.id}">⚡ بيع</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="omute">—</td></tr>'}</table></div>`;
   if(O.ctab==='ei')body=`<div class="two"><div><b>💸 مصاريف السيارة</b><br><br><div class="otw"><table class="otbl"><tr><th>البيان</th><th>التصنيف</th><th>التاريخ</th><th>المبلغ</th></tr><tr><td>سعر الشراء</td><td>—</td><td>${fmtD(c.date)}</td><td><b>${num(carBuy(c))}</b></td></tr>${ex.map(e=>`<tr><td>${esc(e.t)}</td><td>${esc(e.cat||'—')}</td><td>${e.date?fmtD(e.date):'—'}</td><td><b>${num(e.a)}</b></td></tr>`).join('')}</table></div></div>
     <div><b>🧾 فواتير فيها قطع من السيارة</b><br><br>${invTable(invs)}</div></div>`;
-  return `<div class="ohd"><button class="ob" data-o="nav" data-id="cars">→</button><div><h1>${esc(c.make||'')} ${esc(c.model||c.title)} <span class="yr">${c.year||''}</span> <span class="pill">${c.id}</span> ${c.color?`<span class="chipc"><i style="background:${colorHex(c.color)}"></i>${esc(c.color)}</span>`:''} <span class="pill g">${carStatus(c)}</span></h1>
-    <p>${isStaff()?'':`تاريخ الشراء: ${fmtD(c.date)} • المصدر: ${esc(c.src||'—')} • `}المكان: ${esc(c.loc||'—')}${c.vin?` • شاصي: <span class="ltr">${esc(c.vin)}</span>`:''}${c.km?` • العداد: ${esc(c.km)} كم`:''}</p></div>
-    <div class="acts">${isStaff()?'':`<button class="ob blue" data-o="addPartCar">+ إضافة قطعة</button><button class="ob" data-o="carExp">+ مصروف للسيارة</button><button class="ob" data-o="editCar">✏️ تعديل</button><button class="ob" data-o="carPhotos">📷 الصور والأوراق</button>${av.length?'<button class="ob green" data-o="sellRest">بيع المتبقي بالكامل</button>':''}<button class="ob red" data-o="delCar">🗑</button>`}</div></div>
-  ${isStaff()?`<div class="kpis"><div class="kpi"><small>القطع المتوفرة <span>🔧</span></small><b class="g">${av.length}</b></div><div class="kpi"><small>القطع المباعة <span>🧾</span></small><b class="b">${sold.length}</b></div><div class="kpi"><small>محجوزة / تالفة <span>⏳</span></small><b class="o">${rd.length}</b></div></div>`:`<div class="kpis">
+  return `<div class="ohd"><button class="ob" data-o="nav" data-id="cars">→</button><div><h1>${esc(c.make||'')} ${esc(c.model||c.title)} <span class="yr">${c.year||''}</span> ${SM()?'':`<span class="pill">${c.id}</span>`} ${!SM()&&c.color?`<span class="chipc"><i style="background:${colorHex(c.color)}"></i>${esc(c.color)}</span>`:''} <span class="pill g">${carStatus(c)}</span></h1>
+    ${SM()?'':`<p>${isStaff()?'':`تاريخ الشراء: ${fmtD(c.date)} • المصدر: ${esc(c.src||'—')} • `}المكان: ${esc(c.loc||'—')}${c.vin?` • شاصي: <span class="ltr">${esc(c.vin)}</span>`:''}${c.km?` • العداد: ${esc(c.km)} كم`:''}</p>`}</div>
+    <div class="acts">${isStaff()?'':`<button class="ob blue" data-o="addPartCar">+ إضافة قطعة</button>${SM()?'':'<button class="ob" data-o="carExp">+ مصروف للسيارة</button>'}<button class="ob" data-o="editCar">✏️ تعديل</button>${SM()?'':`<button class="ob" data-o="carPhotos">📷 الصور والأوراق</button>${av.length?'<button class="ob green" data-o="sellRest">بيع المتبقي بالكامل</button>':''}`}<button class="ob red" data-o="delCar">🗑</button>`}</div></div>
+  ${SM()?(isStaff()?'':`<div class="kpis"><div class="kpi"><small>حق السيارة (شراء + مصاريف)</small><b>${num(k)} د.ل</b></div><div class="kpi"><small>بعت منها</small><b class="b">${num(r)} د.ل</b><span>${r>=k?'رجع حقها ✅':'باقي: '+num(k-r)+' د.ل'}</span></div></div>`):isStaff()?`<div class="kpis"><div class="kpi"><small>القطع المتوفرة <span>🔧</span></small><b class="g">${av.length}</b></div><div class="kpi"><small>القطع المباعة <span>🧾</span></small><b class="b">${sold.length}</b></div><div class="kpi"><small>محجوزة / تالفة <span>⏳</span></small><b class="o">${rd.length}</b></div></div>`:`<div class="kpis">
     <div class="kpi"><small>سعر الشراء + المصاريف <span>💵</span></small><b>${num(k)} د.ل</b><span>شراء: ${num(carBuy(c))} • مصاريف: ${num(carExp(c))}</span></div>
     <div class="kpi"><small>إجمالي مبيعات القطع <span>🧾</span></small><b class="b">${num(r)} د.ل</b><span>نسبة استرداد التكلفة: ${k?(r/k*100).toFixed(1):0}%</span></div>
     <div class="kpi"><small>صافي ربح السيارة <span>💰</span></small><b class="${r-k>=0?'g':'r'}">${num(r-k)} د.ل</b><span>${r>=k?'رجع رأس المال ✅':'متبقي للاسترداد: '+num(k-r)+' د.ل'}</span></div>
     <div class="kpi"><small>القطع المتوفرة / المباعة <span>🔧</span></small><b><span class="g">${av.length}</span> / <span class="b">${sold.length}</span></b><span>القيمة المتوقعة للمتبقي: ${num(av.reduce((a,p)=>a+p.price,0))} د.ل</span></div></div>`}
   <div class="opanel"><div class="otabs">${tabs.map(([kk,l,nn])=>`<button class="${O.ctab===kk?'on':''}" data-o="ctab" data-id="${kk}">${l} <span class="n">${nn}</span></button>`).join('')}</div>
-   ${O.ctab!=='ei'?`<div class="filters" style="margin-bottom:10px"><input id="cq" placeholder="فلترة القطع..." value="${esc(O.cq)}"></div>`:''}${body}</div>`}
+   ${O.ctab!=='ei'?`<div class="filters" style="margin-bottom:10px"><input id="cq" placeholder="🔍 ابحث عن قطعة..." value="${esc(O.cq)}"></div>`:''}${body}</div>`}
 
 // ---------- القطع ----------
 function oParts(){const n=norm(O.pq);const cats=[...new Set(S.inv.map(p=>p.cat))];
   const l=S.inv.filter(p=>(O.pst==='all'||pStatus(p)===O.pst)&&(!O.pcat||p.cat===O.pcat)&&(!O.pcar||p.carId===O.pcar)&&(!n||norm(`${p.name} ${p.car} ${p.cat} ${p.oem} ${(p.alt||[]).join(' ')}`).includes(n)||code(p.oem).includes(code(O.pq))));
   const cnt=k=>S.inv.filter(p=>k==='all'||pStatus(p)===k).length;
+  if(SM())return `<div class="ohd"><div><h1>القطع</h1></div><div class="acts">${isStaff()?'':'<button class="ob green" data-o="importParts">📥 من Excel</button><button class="ob blue" data-o="newPart">+ قطعة</button>'}</div></div>
+  <div class="otabs">${[['avail','متوفرة'],['sold','مباعة'],['all','الكل']].map(([k,t])=>`<button class="${O.pst===k?'on':''}" data-o="pst" data-id="${k}">${t} <span class="n">${cnt(k)}</span></button>`).join('')}</div>
+  <div class="opanel filters"><input class="big" id="pq" placeholder="🔍 ابحث باسم القطعة أو السيارة..." value="${esc(O.pq)}"></div>
+  <div class="otw"><table class="otbl"><tr><th>القطعة</th><th>السيارة</th><th>السعر</th><th></th></tr>
+  ${l.slice(0,300).map(p=>{const st=pStatus(p);return `<tr><td><b>${esc(p.name)}</b>${st!=='avail'?` <span class="pill ${PST[st][1]}">${PST[st][0]}</span>`:''}</td><td>${p.carId?`<a href="#" data-o="openCar" data-id="${p.carId}">${esc(p.car)}</a>`:esc(p.car||'—')}</td><td><b>${num(p.price)}</b></td>
+   <td><div class="acts2">${st==='avail'||st==='reserved'?`<button class="ob sm green" data-o="sellPart" data-id="${p.id}">⚡ بيع</button>`:''}${isStaff()?'':`<button class="ob ic sm" data-o="editPart" data-id="${p.id}">✏️</button>`}</div></td></tr>`}).join('')||'<tr><td colspan="4" class="omute">ما فيش نتائج</td></tr>'}</table></div>${l.length>300?`<p class="omute">يظهر أول 300 من ${l.length}</p>`:''}`;
   return `<div class="ohd"><div><h1>القطع المتوفرة / المباعة</h1><p>كل القطع في الساحة والمخزن، مع حالتها وسعرها</p></div><div class="acts">${isStaff()?'':'<button class="ob" data-o="expParts">📤 تصدير Excel</button><button class="ob green" data-o="importParts">📥 تنزيل قطع من Excel</button><button class="ob blue" data-o="newPart">+ قطعة / بضاعة جديدة</button>'}</div></div>
   <div class="otabs">${[['avail','متوفرة'],['sold','مباعة'],['reserved','محجوزة'],['damaged','تالفة'],['all','الكل']].map(([k,t])=>`<button class="${O.pst===k?'on':''}" data-o="pst" data-id="${k}">${t} <span class="n">${cnt(k)}</span></button>`).join('')}</div>
   <div class="opanel filters"><input class="big" id="pq" placeholder="بحث باسم القطعة أو رقمها أو السيارة..." value="${esc(O.pq)}">${sel('pcat',cats,O.pcat,'كل التصنيفات')}
@@ -1500,7 +1542,7 @@ function oSet(){return `<div class="ohd"><div><h1>الإعدادات والنس�
    <div class="row" style="flex-wrap:wrap;gap:8px">${ADB?'<button class="ob green" data-o="dbSync">🔄 مزامنة الآن</button>':dbOn()?'<button class="ob green" data-o="dbSync">🔄 مزامنة الآن</button><button class="ob blue" data-o="dbCode">📋 رمز ربط جهاز ثاني</button><button class="ob" data-o="dbLink">🔗 إعادة الربط</button><button class="ob red" data-o="dbOff">فصل</button>':'<button class="ob blue" data-o="dbLink">🔗 ربط بقاعدة البيانات</button>'}</div></div>
   <div class="opanel"><b>🤖 الرد الآلي بالذكاء الاصطناعي</b><p class="omute">${window.claude&&window.claude.use?'داخل Claude: الذكاء الاصطناعي شغّال تلقائي.':CFG.ai?'✅ مفعّل على الجهاز هذا ('+esc(CFG.model||'claude-sonnet-5-5')+')':'⚪ غير مفعّل — الردود تلقائية بدون ذكاء اصطناعي'}</p><button class="ob" data-o="aiKey">🔑 مفتاح الذكاء الاصطناعي</button></div>
   <div class="opanel"><b>👥 واجهة الزبائن</b><p class="omute">${CFG.internal!==false?'مخفية — التطبيق للمالك والموظفين بس':'ظاهرة — الزبائن يقدروا يتصفحوا ويطلبوا'}</p><button class="ob" data-o="custToggle">${CFG.internal!==false?'إظهار واجهة الزبائن':'إخفاء واجهة الزبائن'}</button></div>
-  <div class="opanel"><b>🎨 العرض</b><br><br><button class="ob" data-o="theme">${S.theme==='light'?'🌙 الوضع الليلي':'☀️ الوضع النهاري'}</button> <button class="ob" data-o="ws">${S.ws?'الأسعار: جملة':'الأسعار: قطاعي'}</button></div>
+  <div class="opanel"><b>🎨 العرض</b><br><br><button class="ob ${SM()?'green':''}" data-o="simple">${SM()?'✅ الوضع المبسّط شغّال — اضغط لعرض كل التفاصيل':'📋 كل التفاصيل ظاهرة — اضغط للوضع المبسّط'}</button><br><br><button class="ob" data-o="theme">${S.theme==='light'?'🌙 الوضع الليلي':'☀️ الوضع النهاري'}</button> <button class="ob" data-o="ws">${S.ws?'الأسعار: جملة':'الأسعار: قطاعي'}</button></div>
   <div class="opanel"><b>🔧 القوائم</b><br><br><button class="ob" data-o="partNames">📝 أسماء القطع</button> <button class="ob" data-o="nav" data-id="shop">🛠️ الخدمات وأسعارها</button></div>
   <div class="opanel"><b>💾 النسخ الاحتياطي</b><br><br><button class="ob" data-o="backup">📤 نسخة احتياطية</button> <button class="ob" data-o="restore">📥 استرجاع نسخة</button><br><br>
    <button class="ob" data-o="seed">🧪 تعبئة بيانات تجريبية</button> <button class="ob red" data-o="wipe">🗑 مسح كل البيانات</button></div></div>`}
@@ -1580,12 +1622,14 @@ document.addEventListener('click',e=>{if(!S.owner)return;const b=e.target.closes
   if(isStaff()&&(OWNER_ONLY.includes(a)||(a==='nav'&&!STAFF_PAGES.includes(id)))){toast('🔒 هذي صلاحية المالك بس','#b91c1c');return}
   const P=()=>S.inv.find(x=>x.id===id),C=()=>S.cars.find(x=>x.id===O.car);
   switch(a){
-    case'nav':O.page=id;O.drawer=false;window.scrollTo(0,0);break;
+    case'storeview':S.view='store';S.tab='store';O.drawer=false;document.body.classList.remove('owner','odark');break;
+    case'pper':S.pper=id;break;
+    case'nav':S.view='panel';O.page=id;O.drawer=false;window.scrollTo(0,0);break;
     case'drawer':O.drawer=!O.drawer;break;
-    case'openCar':O.page='car';O.car=id;O.ctab='avail';O.cq='';window.scrollTo(0,0);break;
+    case'openCar':S.view='panel';O.page='car';O.car=id;O.ctab='avail';O.cq='';window.scrollTo(0,0);break;
     case'ctab':O.ctab=id;break;case'view':O.view=O.view==='cards'?'table':'cards';break;case'pst':O.pst=id;break;
     case'per':O.per=id;O.from=O.to='';break;
-    case'theme':S.theme=S.theme==='light'?'dark':'light';break;case'ws':S.ws=!S.ws;break;
+    case'theme':S.theme=S.theme==='light'?'dark':'light';break;case'simple':S.simple=!SM();if(SM()&&SM_HIDE.includes(O.page))O.page='dash';break;case'ws':S.ws=!S.ws;break;
     case'logout':S.owner=false;S.role='';S.who='';S.ws=false;S.tab='home';O.drawer=false;document.body.classList.remove('owner','odark');break;
     case'addCar':addCarFull();return;case'cart':O.page='pos';break;
     case'toCart':{const c=posC();if(c.items.some(x=>x.id===id))c.items=c.items.filter(x=>x.id!==id);else{posAdd(id);toast('تمت الإضافة لفاتورة البيع 🧾')}break}
