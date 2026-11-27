@@ -792,9 +792,10 @@ function rStore(){
   if(S.ycar&&!q){const c=S.cars.find(x=>x.id===S.ycar);if(c)return rYCar(c);S.ycar=null}
   if(q){const r=searchSmart(S.q,S.src);return top+(r.length?partsList(r):`<div class="card" style="text-align:center;font-weight:700">لا يتوفر ❌</div>`)}
   const makes=[...new Set([...Object.keys(MAKES),...CATALOG.map(c=>c.make)])];
-  const cnt=m=>S.inv.filter(p=>p.qty>0&&srcF(p)&&makeOf(p)===m).length;makes.sort((a,b)=>cnt(b)-cnt(a));
-  let h=top+`<div class="strip">${makes.map(m=>`<button class="tile ${bm===m?'on':''}" data-bm="${bm===m?'':esc(m)}">${carSvg(m)}<b>${esc(m)}</b>${cnt(m)?`<span class="mute">${cnt(m)}</span>`:''}</button>`).join('')}</div>`;
-  if(bm){const ms=modelsOf(bm);const cm=mo=>S.inv.filter(p=>p.qty>0&&srcF(p)&&partInModel(p,bm,mo)).length;
+  const cnt=m=>S.inv.filter(p=>p.qty>0&&srcF(p)&&makeOf(p)===m).length,yardM=new Set(S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل').map(c=>c.make));makes.sort((a,b)=>cnt(b)-cnt(a));
+  const mine=makes.filter(m=>cnt(m)||yardM.has(m));
+  let h=top+(mine.length?'':'<div class="card mute" style="text-align:center">ما فيش سيارات ولا قطع بعد</div>')+`<div class="strip">${mine.map(m=>`<button class="tile ${bm===m?'on':''}" data-bm="${bm===m?'':esc(m)}">${carSvg(m)}<b>${esc(m)}</b>${cnt(m)?`<span class="mute">${cnt(m)}</span>`:''}</button>`).join('')}</div>`;
+  if(bm){const cm=mo=>S.inv.filter(p=>p.qty>0&&srcF(p)&&partInModel(p,bm,mo)).length,ms=modelsOf(bm).filter(mo=>cm(mo)||S.cars.some(c=>c.make===bm&&carStatus(c)!=='مباعة بالكامل'&&norm(c.title+' '+(c.model||'')).includes(norm(mo))));
     h+=`<div class="strip sm"><button class="tile ${!bmo||bmo==='__all'?'on':''}" data-bmo="__all"><b>الكل</b></button>${ms.map(mo=>{const im=S.mimg&&S.mimg[bm+'|'+mo];return `<div class="tile ${bmo===mo?'on':''}" data-bmo="${esc(mo)}" style="cursor:pointer;position:relative">
       ${im?`<img src="${im}" style="width:100%;height:34px;object-fit:cover;border-radius:8px">`:''}<b>${esc(mo)}</b>${cm(mo)?`<span class="mute">${cm(mo)}</span>`:''}
       ${S.owner&&!isStaff()?`<button class="btn sm g" data-mimg="${esc(mo)}" style="position:absolute;top:2px;inset-inline-start:2px;padding:0 4px;font-size:10px">📷</button>`:''}</div>`}).join('')}</div>`}
