@@ -793,7 +793,7 @@ function rStore(){
   if(q){const r=searchSmart(S.q,S.src);return top+(r.length?partsList(r):`<div class="card" style="text-align:center;font-weight:700">لا يتوفر ❌</div>`)}
   const makes=[...new Set([...Object.keys(MAKES),...CATALOG.map(c=>c.make)])];
   const cnt=m=>S.inv.filter(p=>p.qty>0&&srcF(p)&&makeOf(p)===m).length,yardM=new Set(S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل').map(c=>c.make));makes.sort((a,b)=>cnt(b)-cnt(a));
-  const mine=makes.filter(m=>cnt(m)||yardM.has(m));
+  const mine=makes.filter(m=>cnt(m)||yardM.has(m)||m===bm);
   let h=top+(mine.length?'':'<div class="card mute" style="text-align:center">ما فيش سيارات ولا قطع بعد</div>')+`<div class="strip">${mine.map(m=>`<button class="tile ${bm===m?'on':''}" data-bm="${bm===m?'':esc(m)}">${carSvg(m)}<b>${esc(m)}</b>${cnt(m)?`<span class="mute">${cnt(m)}</span>`:''}</button>`).join('')}</div>`;
   if(bm){const cm=mo=>S.inv.filter(p=>p.qty>0&&srcF(p)&&partInModel(p,bm,mo)).length,ms=modelsOf(bm).filter(mo=>cm(mo)||S.cars.some(c=>c.make===bm&&carStatus(c)!=='مباعة بالكامل'&&norm(c.title+' '+(c.model||'')).includes(norm(mo))));
     h+=`<div class="strip sm"><button class="tile ${!bmo||bmo==='__all'?'on':''}" data-bmo="__all"><b>الكل</b></button>${ms.map(mo=>{const im=S.mimg&&S.mimg[bm+'|'+mo];return `<div class="tile ${bmo===mo?'on':''}" data-bmo="${esc(mo)}" style="cursor:pointer;position:relative">
@@ -1726,7 +1726,11 @@ function sugCandidates(id,q){
   const out=[],seen=new Set(),owner=S.owner,cF=code(frag);
   const add=(o)=>{if(seen.has(o.key))return;seen.add(o.key);out.push(o)};
   const sw=t=>{const n=norm(t);return n.startsWith(frag)||n.split(' ').some(w=>w.startsWith(frag))};
-  const ct=t=>frag.length>=2&&norm(t).includes(frag);
+  const ct=t=>frag.length>=2&&norm(t).includes(frag);const st=(n)=>norm(n).startsWith(frag);
+  // 0) أنواع السيارات وموديلاتها (من أول حرف) — في بحث المتجر
+  if(id==='storeq'&&!pre){const mk=[...new Set([...Object.keys(MAKES),...CATALOG.map(c=>c.make)])],pc=f=>S.inv.filter(p=>p.qty>0&&f(p)).length;
+    mk.forEach(m=>{const en=(MAKES[m]||[''])[0];if(st(m)||(en&&norm(en).startsWith(frag))){const n=pc(p=>makeOf(p)===m);add({key:'mk'+m,i:'🚗',t:m,x:(en?en+' • ':'')+(n?n+' قطعة':'ما فيش قطع'),v:'',mk:m,r:-2,s:norm(m)})}
+      modelsOf(m).forEach(mo=>{if(st(mo)){const n=pc(p=>partInModel(p,m,mo));add({key:'mo'+m+mo,i:'🚙',t:m+' '+mo,x:n?n+' قطعة':'ما فيش قطع',v:'',mk:m,mo,r:-1,s:norm(mo)})}})})}
   // 1) أرقام القطع والأكواد — للمالك والموظف فقط
   if(owner&&cF.length>=1&&/[0-9A-Z]/.test(cF)){
     S.inv.forEach(p=>{if(id==='posq'&&(p.qty<=0||p.st==='damaged'))return;
@@ -1734,11 +1738,11 @@ function sugCandidates(id,q){
       (p.alt||[]).forEach(a=>{if(code(a).startsWith(cF))add({key:'a'+p.id+a,i:'🔁',t:a,x:p.name,v:a,part:p.id,r:0})});
       if(p.id.toUpperCase().replace('-','').startsWith(cF))add({key:'i'+p.id,i:'🏷️',t:p.id,x:p.name,v:p.id,part:p.id,r:0})});}
   // 2) أسماء القطع اللي تبدأ بنفس الحرف/الرقم (المتوفرة أولاً)
-  const preCar=pre?pre:'';const st=(n)=>norm(n).startsWith(frag);
+  const preCar=pre?pre:'';
   const names=new Map();S.inv.filter(p=>p.qty>0&&(id!=='posq'||p.st!=='damaged')&&(!preCar||norm(`${p.car} ${p.make||''} ${p.model||''}`).includes(preCar.split(' ').filter(Boolean).pop()))).forEach(p=>names.set(p.name,(names.get(p.name)||0)+1));
   PL().forEach(p=>{if(!names.has(p.n))names.set(p.n,0)});
   names.forEach((n,name)=>{if(st(name))add({key:'p'+name,i:CATICON[(S.inv.find(p=>p.name===name)||PL().find(p=>p.n===name)||{}).cat||(PL().find(p=>p.n===name)||{}).cat]||'⚙️',t:name,x:n?(n+' متوفرة'):'',v:(preRaw?preRaw+' ':'')+name,r:n?1:2,s:norm(name)})});
-  return out.sort((a,b)=>a.r-b.r||(a.s||'').localeCompare(b.s||'','ar')).slice(0,10)}
+  return out.sort((a,b)=>a.r-b.r||(a.s||'').localeCompare(b.s||'','ar')).slice(0,12)}
 function hiSug(t,q){const f=norm(q).split(' ').pop();if(!f)return esc(t);const n=norm(t),i=n.startsWith(f)?0:n.indexOf(f);if(i<0||n.length!==t.length)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+f.length))+'</mark>'+esc(t.slice(i+f.length))}
 function hideSug(){const b=$('#sugbox');if(b)b.remove();SUG=[];SUGI=-1}
 function refreshSug(){const el=document.activeElement;if(!el||!(el.id in SUG_IDS)||!el.value.trim()){hideSug();return}
@@ -1748,6 +1752,7 @@ function refreshSug(){const el=document.activeElement;if(!el||!(el.id in SUG_IDS
   if(r.left+Math.max(r.width,260)>innerWidth)b.style.left=Math.max(4,innerWidth-Math.max(r.width,260)-4)+'px';
   b.innerHTML='<div class="hd">اقتراحات</div>'+SUG.map((x,k)=>`<div class="sg" data-sg="${k}"><span class="i">${x.i}</span><span>${hiSug(x.t,el.value)}</span><span class="x">${esc(x.x||'')}</span></div>`).join('')}
 function pickSug(k){const x=SUG[k],id=SUGID;if(!x)return;hideSug();
+  if(x.mk){S.q='';S.bMake=x.mk;S.bModel=x.mo||'';S.ycar=null;render();window.scrollTo(0,0);document.querySelectorAll('.strip .tile.on').forEach(t=>t.scrollIntoView({inline:'center',block:'nearest'}));return}
   if(x.part&&id==='posq'){posAdd(x.part);PQ='';render();toast('➕ '+(S.inv.find(p=>p.id===x.part)||{}).name);setTimeout(()=>{const e=$('#posq');e&&e.focus()},0);return}
   setSugVal(id,x.v);render();setTimeout(()=>{const e=document.getElementById(id);if(e){e.focus();const l=e.value.length;try{e.setSelectionRange(l,l)}catch(_){}if(x.v.endsWith(' '))refreshSug()}},0)}
 document.addEventListener('input',e=>{if(e.target.id in SUG_IDS)setTimeout(refreshSug,0)});
