@@ -876,15 +876,16 @@ function rStore(){
 function partDetails(id){
   const p=S.inv.find(x=>x.id===id);if(!p)return;
   const m=modal(`${p.img?`<img class="bigimg" src="${p.img}" alt="">`:''}
-  ${S.owner&&!isStaff()?`<div class="chips"><button class="btn sm o" id="ph">📷 ${p.img?'تغيير الصورة':'إضافة صورة'}</button>${p.img?'<button class="btn sm g" id="rmph">حذف الصورة</button>':''}<button class="btn sm o" id="ep">💲 تعديل الأسعار</button></div>`:''}
-  <h3>${esc(p.name)}</h3><div class="mute">${esc(p.en)} • ${esc(p.cat)}</div>
+  ${S.owner&&!isStaff()?`<div class="chips"><button class="btn sm o" id="ph">📷 ${p.img?'تغيير الصورة':'إضافة صورة'}</button>${p.img?'<button class="btn sm g" id="rmph">حذف الصورة</button>':''}<button class="btn sm o" id="ep">✏️ تعديل القطعة</button></div>`:''}
+  <h3>${esc(p.name)} ${S.owner&&!isStaff()?'<button class="btn sm g" id="en" style="padding:2px 8px">✏️</button>':''}</h3><div class="mute">${esc(p.en)} • ${esc(p.cat)}</div>
   <p>السيارة: ${esc(p.car)}<br>${S.owner?`رقم القطعة (OEM): <span class="ltr">${esc(p.oem)}</span> ${isStaff()?'':'<button class="btn sm g" id="eo">✏️ تعديل</button>'}<br>${p.alt&&p.alt.length?`أرقام بديلة: <span class="ltr">${esc(p.alt.join(', '))}</span><br>`:''}`:''}
   ${S.owner?`المكان: ${esc(p.shelf)}<br>`:''}الحالة: ${esc(p.src)}${S.owner?' • الكمية: '+p.qty:''}<br>${esc(p.desc)}</p>
   <p><b>${S.owner?`قطاعي: ${money(p.price)} | جملة: ${money(p.whole)}${p.cost>0&&!isStaff()?' | شراء: '+money(p.cost):''}`:`السعر: ${money(p.price)}`}</b></p>
   ${S.owner?`<button class="btn full" id="sell" ${p.qty<=0?'disabled':''}>${p.qty>0?'🧾 بيع بـ '+money(priceOf(p)):'نفدت الكمية'}</button>`:`<button class="btn full" id="buy" ${p.qty<=0?'disabled':''}>🛒 اطلب القطعة (استلام أو توصيل)</button><br><br><button class="btn o full" id="ask">💬 اسأل عليها في الرد الآلي</button>`}`);
   m.querySelector('#ph')?.addEventListener('click',()=>pickImage(d=>{p.img=d;render();m.remove();partDetails(p.id);toast('تم حفظ الصورة')}));
   m.querySelector('#rmph')?.addEventListener('click',()=>{delete p.img;render();m.remove();partDetails(p.id)});
-  m.querySelector('#ep')?.addEventListener('click',()=>{m.remove();editPrices(p)});
+  m.querySelector('#ep')?.addEventListener('click',()=>{m.remove();editPartO(p)});
+  m.querySelector('#en')?.addEventListener('click',()=>{m.remove();editPartO(p);setTimeout(()=>{const n=document.querySelector('#modals #n');if(n){n.focus();n.select()}},60)});
   m.querySelector('#sell')?.addEventListener('click',()=>{m.remove();checkout({title:`بيع: ${p.name} (${p.id})`,total:priceOf(p),carId:p.carId,partId:p.id,onDone:()=>{p.qty--}})});
   m.querySelector('#buy')?.addEventListener('click',()=>{m.remove();orderForm({part:p})});
   m.querySelector('#ask')?.addEventListener('click',()=>{m.remove();S.tab='chat';sendChat(p.name+' '+(p.model||''))});
