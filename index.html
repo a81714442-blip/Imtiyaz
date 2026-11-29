@@ -91,6 +91,7 @@ tr.tot td{background:#eef0f3;font-weight:800}
 .badge{background:var(--bad);color:#fff;border-radius:10px;font-size:10px;padding:0 5px;margin-inline-start:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .carpick{width:100%;height:170px;border:2px dashed var(--line,#8886);border-radius:14px;background:var(--in,#8881);color:inherit;font:inherit;font-size:16px;cursor:pointer;overflow:hidden;padding:0;margin-bottom:8px;display:flex;align-items:center;justify-content:center}.carpick img{width:100%;height:100%;object-fit:cover}.carpick span{font-size:15px;line-height:1.8}
+.card.part.popen{flex-wrap:wrap;outline:2px solid #3b82f6}.pact{flex-basis:100%;display:flex;gap:8px;margin-top:10px}.pact .btn{flex:1;padding:10px 6px;font-size:14px}.pact .btn.g{flex:0 0 48px}
 .ycar{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px}.ycar img,.ycar .yph{width:92px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--in);display:flex;align-items:center;justify-content:center}.ycar .yph svg{height:40px}
 .ygal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0;scrollbar-width:none}.ygal::-webkit-scrollbar{display:none}.yp{flex:0 0 88%;height:210px;border-radius:14px;overflow:hidden;position:relative;scroll-snap-align:center;background:var(--in);display:flex;align-items:center;justify-content:center}.yp img{width:100%;height:100%;object-fit:cover}.yp .btn{position:absolute;top:8px;inset-inline-start:8px}.yp.yadd{flex:0 0 110px;border:2px dashed var(--line);color:var(--ink);font:inherit;cursor:pointer}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.strip::-webkit-scrollbar{display:none}.strip .tile{flex:0 0 78px;padding:6px 4px;border-radius:12px;cursor:pointer}.strip .tile svg{height:28px}.strip .tile b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .tile .mute{font-size:10px}.strip .tile.on{border-color:#3b82f6;background:#3b82f622}.strip.sm .tile{flex:0 0 auto;min-width:64px;padding:8px 10px}
@@ -799,12 +800,14 @@ function makeOf(p){if(p.make)return p.make;const n=norm(p.car);return Object.key
 function modelsOf(make){const set=new Set((MAKES[make]||[]).slice(1));CATALOG.filter(c=>c.make===make).forEach(c=>set.add(c.model));
   S.inv.filter(p=>makeOf(p)===make&&p.model).forEach(p=>set.add(p.model));return[...set]}
 const partInModel=(p,make,model)=>makeOf(p)===make&&(p.model?norm(p.model)===norm(model):norm(p.car).includes(norm(model)));
-function partsList(items){return `${items.length?items.map(p=>`<div class="card part" data-part="${p.id}">
+let OPENP=null;
+function partsList(items){return `${items.length?items.map(p=>`<div class="card part ${S.owner&&OPENP===p.id?'popen':''}" data-part="${p.id}">
     ${p.img?`<img class="pimg" src="${p.img}" alt="">`:`<div class="ic" style="background:var(--in)">${CATICON[p.cat]||'📦'}</div>`}
     <div class="grow"><b>${esc(lang==='ar'?p.name:(p.en||p.name))}</b>
       <div class="mute">${esc(p.car)}</div>${S.owner?`<div class="mute">رقم القطعة: <span class="ltr">${esc(p.oem)}</span></div>`:''}
       <div><span class="tag ${p.src==='مستعمل'?'used':'new'}">${t(p.src)}</span>${S.owner?`<span class="tag">${esc(p.shelf)}</span>`:''}<span class="tag ${p.qty>0?'':'out'}">${p.qty>0?(S.owner?'الكمية: '+p.qty:'متوفر'):'نفدت'}</span></div></div>
-    <div style="text-align:center"><div class="price">${money(priceOf(p))}</div><div class="mute">${t(S.ws?'جملة':'قطاعي')}</div></div></div>`).join(''):'<div class="card mute">ما فيش قطع متوفرة هنا حالياً — اسأل عليها في الرد الآلي ونجيبوهالك.</div>'}`}
+    <div style="text-align:center"><div class="price">${money(priceOf(p))}</div><div class="mute">${t(S.ws?'جملة':'قطاعي')}</div></div>
+    ${S.owner&&OPENP===p.id?`<div class="pact">${p.qty>0?`<button class="btn" data-pa="sell" data-id="${p.id}">🧾 بيع بـ ${money(priceOf(p))}</button>`:'<button class="btn" disabled>نفدت</button>'}${isStaff()?'':`<button class="btn o" data-pa="edit" data-id="${p.id}">✏️ تعديل</button><button class="btn g" data-pa="photo" data-id="${p.id}">📷</button>`}<button class="btn g" data-pa="more" data-id="${p.id}">⋯</button></div>`:''}</div>`).join(''):'<div class="card mute">ما فيش قطع متوفرة هنا حالياً — اسأل عليها في الرد الآلي ونجيبوهالك.</div>'}`}
 // ---------- الوارد (للمالك) ----------
 function rIncoming(){const cars=[...S.cars].sort((a,b)=>b.date-a.date).slice(0,15);
   return `<h2>📥 الوارد</h2><div class="grid" style="grid-template-columns:1fr 1fr 1fr"><button class="tile" data-o="addCar"><span style="font-size:28px">🚗</span><b>سيارة جديدة</b></button><button class="tile" data-o="newPart"><span style="font-size:28px">🔧</span><b>قطعة / بضاعة</b></button><button class="tile" data-o="importParts"><span style="font-size:28px">📥</span><b>من Excel</b></button></div>
@@ -1889,6 +1892,9 @@ function importParts(){let data=null;
 // ================== الأحداث ==================
 const prOpen=()=>{const i=$('#prpin');if(!i)return;if(i.value===S.pin){PROFIT_OK=true;render()}else{$('#prerr').textContent='الرمز غلط';i.value='';i.focus()}};
 document.addEventListener('click',e=>{if(e.target.id==='prgo')prOpen()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();const p=S.inv.find(x=>x.id===b.dataset.id);if(!p)return;const a=b.dataset.pa;
+  if(a==='sell'){OPENP=null;checkout({title:`بيع: ${p.name} (${p.id})`,total:priceOf(p),carId:p.carId,partId:p.id,onDone:()=>{p.qty--}})}
+  else if(a==='edit')editPartO(p);else if(a==='photo')pickImage(d=>{p.img=d;render();toast('تم حفظ الصورة')});else partDetails(p.id)},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PROFIT_OK){PROFIT_OK=false;if(S.tab==='profit')render()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='prpin'&&e.key==='Enter')prOpen()});
 document.addEventListener('click',e=>{const y=e.target.closest('[data-ycar],[data-ypadd],[data-ypdel]');if(!y)return;e.stopPropagation();
@@ -1903,9 +1909,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reserve],[
   if(d.mimg!==undefined){e.stopPropagation();const k=S.bMake+'|'+d.mimg;pickImage(im=>{S.mimg[k]=im;render();toast('تم حفظ صورة الموديل')});return}
   const ctr=()=>document.querySelectorAll('.strip .tile.on').forEach(x=>x.scrollIntoView({inline:'center',block:'nearest'}));if(d.bm!==undefined){S.bMake=d.bm;S.bModel='';render();ctr();return}
   if(d.bmo!==undefined){S.bModel=d.bmo;render();ctr();return}
-  if(d.tab){if(S.tab===d.tab)S.ycar=null;if(d.tab!=='profit')PROFIT_OK=false;S.tab=d.tab;render();window.scrollTo(0,0)}
+  if(d.tab){OPENP=null;if(S.tab===d.tab)S.ycar=null;if(d.tab!=='profit')PROFIT_OK=false;S.tab=d.tab;render();window.scrollTo(0,0)}
   else if(d.src){S.src=d.src;render()}
-  else if(d.part)partDetails(d.part);
+  else if(d.part){if(S.owner){OPENP=OPENP===d.part?null:d.part;render()}else partDetails(d.part)}
   else if(d.cat)dismantle(d.cat);
   else if(d.carparts)carParts(d.carparts);
   else if(d.shell)sellShell(d.shell);
