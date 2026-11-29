@@ -729,7 +729,7 @@ function render(){if(!S.owner&&typeof PROFIT_OK!=='undefined')PROFIT_OK=false;
     $('#nav').innerHTML=T.map(([k,i,l])=>k==='more'?`<button id="moreBtn"><span class="i">${i}</span>${l}</button>`:`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${l}</button>`).join('');
     let pp=W.part&&S.inv.find(x=>x.id===W.part);if(W.part&&!pp)W.part=null;
     const cc=S.tab==='store'&&S.ycar&&S.ycar!=='__loose'&&S.cars.find(x=>x.id===S.ycar);
-    $('#main').innerHTML=pp?rWPart(pp):S.tab==='home'?rOHome():S.tab==='store'?(cc?rWCar(cc):S.ycar==='__loose'?`<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">قطع وبضاعة بدون سيارة</b></div><div class="wcard wgrp">${S.inv.filter(p=>!p.carId).map(p=>wRow(p,true)).join('')}</div>`:rWCars()):S.tab==='parts'?rWParts():S.tab==='incoming'?rIncoming():rWStats();renderSed();save();return}
+    $('#main').innerHTML=pp?rWPart(pp):S.tab==='home'?rOHome():S.tab==='store'?(cc?rWCar(cc):S.ycar==='__loose'?`<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">📦 قطع لوحدها</b></div><div class="wcard wgrp">${S.inv.filter(p=>!p.carId).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش قطع</div>'}</div>${S.owner&&!isStaff()?'<button class="wfab" data-o="newPart">＋ قطعة لوحدها</button>':''}`:rWCars()):S.tab==='parts'?rWParts():S.tab==='incoming'?rIncoming():rWStats();renderSed();save();return}
   $('#sed').innerHTML='';
   $('#nav').innerHTML=tabs().map(([k,i,l,c])=>`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${t(l)}${c?`<span class="badge">${c}</span>`:''}</button>`).join('');
   const r={home:rHome,sec:rSec,my:rMy,orders:rOrders,store:rStore,yard:rYard,chat:rChat,shop:rShop,cash:rCash,incoming:rIncoming,profit:rProfit}[S.tab];$('#main').innerHTML=r();
@@ -860,7 +860,7 @@ function rIncoming(){const cars=[...S.cars].sort((a,b)=>b.date-a.date).slice(0,1
 function rOHome(){const st=isStaff(),d0=new Date();d0.setHours(0,0,0,0);
   const yard=S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل').length,av=S.inv.filter(p=>p.qty>0).length,td=S.sales.filter(s=>isInvoice(s)&&s.date>=d0.getTime()&&(!st||s.by===S.who)).length;
   const T=st?[['c3','🧾','منظومة البيع','data-o="nav" data-id="pos"'],['c4','🚗','السيارات','data-tab="store"'],['c6','📋','مبيعاتي','data-tab="profit"']]
-   :[['c1','🚗','سيارة جديدة','data-o="addCar"'],['c2','🔧','قطعة جديدة','data-o="newPart"'],['c3','🧾','منظومة البيع','data-o="nav" data-id="pos"'],['c4','🚙','السيارات','data-tab="store"'],['c5','💸','المصاريف','data-o="nav" data-id="exp"'],['c6','💰','الأرباح 🔒','data-tab="profit"']];
+   :[['c1','🚗','سيارة جديدة','data-o="addCar"'],['c2','🔧','قطعة لوحدها','data-o="newPart"'],['c3','🧾','منظومة البيع','data-o="nav" data-id="pos"'],['c4','🚙','السيارات','data-tab="store"'],['c5','💸','المصاريف','data-o="nav" data-id="exp"'],['c6','💰','الأرباح 🔒','data-tab="profit"']];
   return `<div class="qa"><h3><span class="hi" style="background:#0d948833">📊</span>ملخص اليوم</h3><div class="sum"><div><b>${yard}</b><span>سيارة في الساحة</span></div><div><b>${av}</b><span>قطعة متوفرة</span></div><div><b>${td}</b><span>${st?'بيعاتي اليوم':'فاتورة اليوم'}</span></div></div></div>
   <div class="qa"><h3><span class="hi" style="background:#6366f1">⚡</span>إجراءات سريعة</h3><div class="qg">${T.map(([c,e,l,a])=>`<button class="qt ${c}" ${a}><span class="e">${e}</span>${l}</button>`).join('')}</div></div>`}
 let SED=false;
@@ -929,7 +929,7 @@ function rWCars(){const q=norm(W.cq),own=S.owner&&!isStaff();
    return `<div class="wcar" data-ycar="${c.id}">${im?`<img src="${im}">`:`<div class="wcimg">${carSvg(c.make||c.title)}</div>`}<div class="grow"><b>${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>
     <small>${c.id}${c.color?' · '+esc(c.color):''}${c.km?' · '+num(c.km)+' كم':''}</small>
     <div class="wmini"><span>${ps.length} قطعة</span><span class="wo">${av} متوفرة</span>${own?`<span>${wPL(pl)}</span>`:''}${carStatus(c)==='مباعة بالكامل'?'<span class="wpill sold">مخلّصة</span>':''}</div></div><span class="wch">‹</span></div>`}).join('')||'<div class="wcard mute">ما فيش سيارات بعد</div>'}
-  ${loose.length?`<div class="wcar" data-ycar="__loose"><div class="wcimg" style="font-size:30px">📦</div><div class="grow"><b>قطع وبضاعة بدون سيارة</b><small>${loose.length} قطعة متوفرة</small></div><span class="wch">‹</span></div>`:''}
+  ${loose.length||own?`<div class="wcar" data-ycar="__loose"><div class="wcimg" style="font-size:30px">📦</div><div class="grow"><b>📦 قطع لوحدها (بدون سيارة)</b><small>${loose.length} قطعة متوفرة</small></div><span class="wch">‹</span></div>`:''}
   ${own?'<button class="wfab" data-o="addCar">＋ سيارة</button>':''}`}
 // ---- صفحة السيارة ----
 function rWCar(c){const own=S.owner&&!isStaff(),all=cParts(c.id),q=norm(W.pq);
@@ -960,7 +960,7 @@ function rWParts(){const q=norm(W.sq),F={all:()=>true,avail:p=>p.qty>0&&pStatus(
   let l=S.inv.filter(F[W.sf]||F.all);if(q){const ws=q.split(' ').filter(Boolean);l=l.filter(p=>{const h=norm(`${p.name} ${p.kw||''} ${p.oem} ${p.id} ${p.car}`);return ws.every(w=>h.includes(w))})}
   return `<div class="wh"><h1>القطع</h1></div><div class="wsearch">🔍<input id="wsq" placeholder="ابحث بالاسم أو الرقم أو السيارة..." value="${esc(W.sq)}"></div>
   <div class="wchips">${[['all','الكل'],['avail','متوفرة'],['reserved','محجوزة'],['sold','مباعة'],['damaged','تالفة']].map(([k,t2])=>`<button class="${W.sf===k?'on':''}" data-wsf="${k}">${t2}</button>`).join('')}</div>
-  <div class="mute" style="font-size:12px;margin:0 4px 6px">${l.length} قطعة</div><div class="wcard wgrp">${l.slice(0,200).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش نتائج</div>'}</div>${l.length>200?'<div class="mute">يظهر أول 200 — دقّق البحث</div>':''}`}
+  <div class="mute" style="font-size:12px;margin:0 4px 6px">${l.length} قطعة</div><div class="wcard wgrp">${l.slice(0,200).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش نتائج</div>'}</div>${l.length>200?'<div class="mute">يظهر أول 200 — دقّق البحث</div>':''}${S.owner&&!isStaff()?'<button class="wfab" data-o="newPart">＋ قطعة لوحدها</button>':''}`}
 // ---- الإحصائيات ----
 function rWStats(){const st=isStaff();if(st)return rProfit();if(!PROFIT_OK)return rProfit();
   const rev=S.sales.filter(isInvoice).reduce((t,s)=>t+s.total,0),buy=S.cars.reduce((t,c)=>t+carBuy(c),0),exp=S.exp.reduce((t,e)=>t+e.a,0),pl=rev-buy-exp;
@@ -1044,6 +1044,7 @@ function addPart(){
   const m=modal(`<h3>🔧 قطعة جديدة</h3><button class="carpick" id="ph" style="height:150px"><img id="pv" style="display:none"><span id="pvt">📷<br>صوّر القطعة أو اختار صورة</span></button>
   <label class="f">اسم القطعة</label><input id="n" list="opl0" placeholder="دينامو"><datalist id="opl0">${PL().map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
   <label class="f">السعر (د.ل)</label><input id="p" type="number" inputmode="decimal" style="font-size:20px;font-weight:800">
+  <div class="chips"><button class="chip on" data-v="جديد">جديد</button><button class="chip" data-v="مستعمل">مستعمل</button></div>
   <details style="margin-top:12px"><summary class="mute">➕ تفاصيل زيادة (اختياري)</summary>
   <label class="f">رقم القطعة الأصلي OEM</label><input id="o" class="ltr" placeholder="37300-3C510">
   <div class="row"><div class="grow"><label class="f">الشركة</label><input id="mk" list="mkl2" value="${esc(S.bMake||'')}"><datalist id="mkl2">${Object.keys(MAKES).map(k=>`<option value="${k}">`).join('')}</datalist></div>
@@ -1052,7 +1053,6 @@ function addPart(){
   <label class="f">سعر الشراء للحبة (لك فقط)</label><input id="k" type="number" inputmode="decimal">
   <div class="row"><div class="grow"><label class="f">الكمية</label><input id="q" type="number" value="1"></div><div class="grow"><label class="f">المكان / الرف</label><input id="s"></div></div>
   <label class="f">التصنيف</label><select id="cat">${Object.keys(CATICON).map(c=>`<option>${c}</option>`).join('')}</select>
-  <div class="chips"><button class="chip on" data-v="جديد">جديد</button><button class="chip" data-v="مستعمل">مستعمل</button></div>
   </details>
   <div class="err" id="e"></div><br><button class="btn full" id="ok">💾 حفظ القطعة</button>`);
   let src='جديد',img=null;m.querySelector('#n').addEventListener('input',()=>{const t=PL().find(x=>x.n===m.querySelector('#n').value.trim());if(t){m.querySelector('#cat').value=CATICON[t.cat]?t.cat:m.querySelector('#cat').value}});
