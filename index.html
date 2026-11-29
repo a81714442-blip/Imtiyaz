@@ -1041,24 +1041,26 @@ function editPrices(p){
     p.price=r;p.whole=w>0?w:Math.round(r*.85);p.cost=+m.querySelector('#c').value||0;m.remove();render();toast('تم تعديل الأسعار')};
 }
 function addPart(){
-  const m=modal(`<h3>إضافة قطعة / بضاعة</h3>
-  <label class="f">اسم القطعة (كما يسميها الزبون)</label><input id="n">
-  <label class="f">رقم القطعة الأصلي OEM (النظام العالمي)</label><input id="o" class="ltr" placeholder="37300-3C510">
+  const m=modal(`<h3>🔧 قطعة جديدة</h3><button class="carpick" id="ph" style="height:150px"><img id="pv" style="display:none"><span id="pvt">📷<br>صوّر القطعة أو اختار صورة</span></button>
+  <label class="f">اسم القطعة</label><input id="n" list="opl0" placeholder="دينامو"><datalist id="opl0">${PL().map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
+  <label class="f">السعر (د.ل)</label><input id="p" type="number" inputmode="decimal" style="font-size:20px;font-weight:800">
+  <details style="margin-top:12px"><summary class="mute">➕ تفاصيل زيادة (اختياري)</summary>
+  <label class="f">رقم القطعة الأصلي OEM</label><input id="o" class="ltr" placeholder="37300-3C510">
   <div class="row"><div class="grow"><label class="f">الشركة</label><input id="mk" list="mkl2" value="${esc(S.bMake||'')}"><datalist id="mkl2">${Object.keys(MAKES).map(k=>`<option value="${k}">`).join('')}</datalist></div>
   <div class="grow"><label class="f">الموديل</label><input id="mo" list="mol2" value="${esc(S.bModel&&S.bModel!=='__all'?S.bModel:'')}"><datalist id="mol2"></datalist></div></div>
   <label class="f">السنوات / تفاصيل السيارة</label><input id="c" placeholder="2015-2020، 2.4L">
-  <div class="row"><div class="grow"><label class="f">سعر البيع قطاعي</label><input id="p" type="number" inputmode="decimal"></div><div class="grow"><label class="f">سعر الشراء للحبة (لك فقط)</label><input id="k" type="number" inputmode="decimal"></div></div>
+  <label class="f">سعر الشراء للحبة (لك فقط)</label><input id="k" type="number" inputmode="decimal">
   <div class="row"><div class="grow"><label class="f">الكمية</label><input id="q" type="number" value="1"></div><div class="grow"><label class="f">المكان / الرف</label><input id="s"></div></div>
   <label class="f">التصنيف</label><select id="cat">${Object.keys(CATICON).map(c=>`<option>${c}</option>`).join('')}</select>
   <div class="chips"><button class="chip on" data-v="جديد">جديد</button><button class="chip" data-v="مستعمل">مستعمل</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn sm o" id="ph">📷 إضافة صورة</button><img id="pv" class="pimg" style="display:none"></div>
-  <div class="err" id="e"></div><br><button class="btn full" id="ok">حفظ</button>`);
-  let src='جديد',img=null;
+  </details>
+  <div class="err" id="e"></div><br><button class="btn full" id="ok">💾 حفظ القطعة</button>`);
+  let src='جديد',img=null;m.querySelector('#n').addEventListener('input',()=>{const t=PL().find(x=>x.n===m.querySelector('#n').value.trim());if(t){m.querySelector('#cat').value=CATICON[t.cat]?t.cat:m.querySelector('#cat').value}});
   const fm=()=>{const k=Object.keys(MAKES).find(x=>norm(x)===norm(m.querySelector('#mk').value));m.querySelector('#mol2').innerHTML=k?modelsOf(k).map(x=>`<option value="${x}">`).join(''):''};
   m.querySelector('#mk').addEventListener('input',fm);fm();
-  m.querySelector('#ph').onclick=()=>pickImage(d=>{img=d;const v=m.querySelector('#pv');v.src=d;v.style.display=''});m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{src=b.dataset.v;m.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b))});
+  m.querySelector('#ph').onclick=e=>{e.preventDefault();pickImage(d=>{img=d;const v=m.querySelector('#pv');v.src=d;v.style.display='';m.querySelector('#pvt').style.display='none'})};m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{src=b.dataset.v;m.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b))});
   m.querySelector('#ok').onclick=()=>{const g=i=>m.querySelector(i).value.trim();const pr=+g('#p');if(!g('#n')||!(pr>0)){m.querySelector('#e').textContent='اكتب الاسم والسعر';return}
-    const q=parseInt(g('#q'))||1;S.inv.unshift({id:nid('PRT'),oem:fmtOEM(g('#o'),(MAKES[g('#mk')]||[''])[0]),name:g('#n'),en:'',cat:g('#cat'),car:[g('#mk'),g('#mo'),g('#c')].filter(Boolean).join(' '),make:g('#mk')||undefined,model:g('#mo')||undefined,makeEn:(MAKES[g('#mk')]||[''])[0],src,price:pr,whole:Math.round(pr*.85),cost:+g('#k')||0,qty:q,iqty:q,shelf:g('#s')||'غير محدد',desc:src==='جديد'?'قطعة جديدة.':'مستعمل أصلي.',img:img||undefined});
+    const q=parseInt(g('#q'))||1;S.inv.unshift({id:nid('PRT'),oem:fmtOEM(g('#o'),(MAKES[g('#mk')]||[''])[0]),name:g('#n'),en:'',cat:g('#cat'),car:[g('#mk'),g('#mo'),g('#c')].filter(Boolean).join(' '),make:g('#mk')||undefined,model:g('#mo')||undefined,makeEn:(MAKES[g('#mk')]||[''])[0],src,price:pr,whole:Math.round(pr*.85),cost:+g('#k')||0,qty:q,iqty:q,shelf:g('#s')||'غير محدد',desc:src==='جديد'?'قطعة جديدة.':'مستعمل أصلي.',img:img||undefined,date:Date.now()});
     const c=(+g('#k')||0)*q;if(c>0)S.exp.push({t:`شراء بضاعة: ${g('#n')} ×${q}`,a:c,cat:'أخرى',date:Date.now()});m.remove();render();toast('تمت الإضافة')};
 }
 
@@ -1806,12 +1808,17 @@ function editPartO(p){const m=modal(`${p.img?`<img class="bigimg" src="${p.img}"
   const q=i=>m.querySelector(i);q('#ph').onclick=()=>pickImage(d=>{p.img=d;m.remove();render();editPartO(p)});
   q('#ok').onclick=()=>{p.name=q('#n').value.trim()||p.name;p.cat=q('#c').value;p.cond=q('#cd').value;p.price=+q('#pr').value||p.price;p.whole=+q('#wh').value||Math.round(p.price*.85);p.oem=fmtOEM(q('#oe').value,p.makeEn||(MAKES[p.make]||[''])[0]);p.shelf=q('#sh').value.trim();m.remove();render();toast('تم الحفظ')};
   q('#del').onclick=()=>{if(saleSold(p.id)){toast('القطعة عليها فاتورة — ما تنحذفش','#b91c1c');return}S.inv=S.inv.filter(x=>x!==p);S.cart=S.cart.filter(x=>x!==p.id);m.remove();render()}}
-function addPartToCar(c){const m=modal(`<h3>+ قطعة لـ ${esc(c.title)}</h3><label class="f">اسم القطعة</label><input id="n" list="opl"><datalist id="opl">${PL().map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
-  <div class="row"><div class="grow"><label class="f">التصنيف</label><select id="c">${[...new Set(PL().map(x=>x.cat))].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="grow"><label class="f">السعر (د.ل)</label><input id="p" type="number"></div></div>
-  <div class="err" id="e"></div><br><button class="btn full" id="ok">إضافة</button>`);const q=i=>m.querySelector(i);
+function addPartToCar(c){let img=null;const m=modal(`<h3>🔧 قطعة لـ ${esc(c.title)}</h3><button class="carpick" id="ph" style="height:150px"><img id="pv" style="display:none"><span id="pvt">📷<br>صوّر القطعة أو اختار صورة</span></button>
+  <label class="f">اسم القطعة</label><input id="n" list="opl" placeholder="كمبروسر مكيف"><datalist id="opl">${PL().map(p=>`<option value="${esc(p.n)}">`).join('')}</datalist>
+  <label class="f">السعر (د.ل)</label><input id="p" type="number" inputmode="decimal" style="font-size:20px;font-weight:800">
+  <details style="margin-top:12px"><summary class="mute">➕ تفاصيل زيادة (اختياري)</summary>
+  <div class="row"><div class="grow"><label class="f">التصنيف</label><select id="c">${[...new Set(PL().map(x=>x.cat))].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="grow"><label class="f">رقم القطعة</label><input id="o" class="ltr"></div></div>
+  <label class="f">المكان / الرف</label><input id="s" value="${esc(c.loc||'')}"></details>
+  <div class="err" id="e"></div><br><button class="btn full" id="ok">💾 حفظ القطعة</button>`);const q=i=>m.querySelector(i);
+  q('#ph').onclick=e=>{e.preventDefault();pickImage(d=>{img=d;q('#pv').src=d;q('#pv').style.display='';q('#pvt').style.display='none'})};
   q('#n').oninput=()=>{const t=PL().find(x=>x.n===q('#n').value);if(t){q('#c').value=t.cat;if(!q('#p').value)q('#p').value=t.p}};
   q('#ok').onclick=()=>{const n=q('#n').value.trim(),p=+q('#p').value;if(!n||!(p>0)){q('#e').textContent='اكتب الاسم والسعر';return}
-    S.inv.unshift({id:nid('PRT'),oem:'بدون رقم',name:n,kw:(PL().find(x=>x.n===n)||{}).kw||'',en:'',cat:q('#c').value,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price:p,whole:Math.round(p*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:Date.now()});m.remove();render();toast('تمت الإضافة')}}
+    S.inv.unshift({id:nid('PRT'),oem:q('#o').value.trim()?fmtOEM(q('#o').value,(MAKES[c.make]||[''])[0]):'بدون رقم',img:img||undefined,name:n,kw:(PL().find(x=>x.n===n)||{}).kw||'',en:'',cat:q('#c').value,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price:p,whole:Math.round(p*.85),cost:0,qty:1,iqty:1,shelf:q('#s').value.trim()||c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:Date.now()});m.remove();render();toast('تمت الإضافة')}}
 function sellRest(c){const av=cParts(c.id).filter(p=>p.qty>0);const sum=av.reduce((a,p)=>a+p.price,0);
   const m=modal(`<h3>بيع المتبقي بالكامل — ${esc(c.title)}</h3><p>${av.length} قطعة، قيمتها المتوقعة ${money(sum)}</p><label class="f">سعر البيع الكلي (د.ل)</label><input id="v" type="number" value="${sum}"><label class="f">اسم الزبون</label><input id="cu"><br><br><button class="btn full" id="ok">متابعة للدفع</button>`);
   m.querySelector('#ok').onclick=()=>{const v=+m.querySelector('#v').value;if(!(v>0))return;const k=v/sum;m.remove();
