@@ -332,6 +332,45 @@ html[dir=ltr] #sed .dr{right:auto;left:0}
 #sed .df{padding:12px 18px;color:#64748b;font-size:12px;border-top:1px solid #334155}
 .sheet{position:relative}.mx{position:sticky;top:0;float:left;margin:-6px -6px 4px 0;width:36px;height:36px;border-radius:50%;border:0;background:#8883;color:inherit;font-size:18px;cursor:pointer;z-index:2}html[dir=ltr] .mx{float:right}
 .modal .bigimg{cursor:pointer}
+
+/* ===== نمط WreckLog ===== */
+body.se.cdark{--bg:#120f0c;--card:#1e1914;--line:#2e2620;--in:#28211b;--ink:#f1ece6;--mute:#9b8f84;--brand:#f97316;--panel:#1e1914}
+body.se.cdark header,body.se.cdark nav{background:#1a1511}
+body.se.cdark #sed .dr{background:#1a1511}body.se.cdark #sed .di button{background:#2a221c}body.se.cdark #sed .dl button{border-color:#2a221c}
+body.se nav button.act{color:#f97316}body.se nav button.act .i{background:#f9731633;border-radius:12px;padding:0 12px}
+.wo{color:#f97316}.wg{color:#4ade80}.wr{color:#f87171}
+.wh{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}.wh h1{margin:0;font-size:22px}
+.wtop{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.wtop b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wic{background:none;border:0;color:var(--ink);font-size:18px;padding:6px 8px;cursor:pointer;border-radius:10px}.wic:active{background:var(--in)}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.wcard h3{margin:0 0 8px;font-size:16px}
+.wct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.wlink{background:none;border:0;color:#f97316;font:inherit;font-weight:700;cursor:pointer;padding:4px 0}
+.wsearch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px}.wsearch input{border:0!important;background:none!important;flex:1;padding:12px 0!important;font-size:15px;color:var(--ink);outline:0;box-shadow:none!important}
+.wchips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.wchips::-webkit-scrollbar{display:none}
+.wchips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}.wchips button.on{background:#f97316;border-color:#f97316;color:#fff;font-weight:700}
+.wkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.wkpi.k3{grid-template-columns:repeat(3,1fr)}
+.wkpi>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}.wcard .wkpi>div{background:var(--in)}
+.wkpi b{display:block;font-size:19px}.wkpi span{font-size:11.5px;color:var(--mute)}
+.wbar{height:6px;background:var(--in);border-radius:4px;margin-top:8px;overflow:hidden}.wbar i{display:block;height:100%;background:#22c55e;border-radius:4px}
+.wwarn{color:#fb923c;font-size:13px;margin:-4px 2px 10px}
+.wthumbs{display:flex;gap:8px;overflow-x:auto}.wthumbs>div{position:relative;flex:none}.wthumbs img{width:88px;height:88px;object-fit:cover;border-radius:10px;cursor:pointer}
+.wthumbs button{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:11px;cursor:pointer}
+.wcar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;cursor:pointer}
+.wcar img,.wcimg{width:96px;height:72px;border-radius:12px;object-fit:cover;flex:none;background:var(--in);display:flex;align-items:center;justify-content:center}.wcimg svg{height:44px}
+.wcar b{font-size:15.5px}.wcar small{display:block;color:var(--mute);font-size:12px;margin:2px 0 4px}
+.wmini{display:flex;gap:10px;font-size:12.5px;flex-wrap:wrap;align-items:center}.wch{color:var(--mute);font-size:18px;margin-inline-start:4px}
+.wgrp{padding:6px 8px}.wgh{display:flex;align-items:center;gap:8px;padding:8px 6px;cursor:pointer;font-size:16px}.wbarv{width:3px;height:18px;background:#f97316;border-radius:2px}
+.wrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--in);border-radius:12px;padding:10px 12px;margin:6px 0;border-inline-start:3px solid #f97316;cursor:pointer}
+.wrow b{font-size:15px}.wrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.wrow.open{outline:1px solid #f9731688}
+.wth{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:24px}
+.wpr{font-weight:800;font-size:14px}
+.wpill{font-size:11.5px;padding:4px 10px;border-radius:12px;background:#ffffff14;color:var(--mute);white-space:nowrap;font-weight:700}.wpill.avail{background:#f9731622;color:#fb923c}.wpill.sold{background:#22c55e22;color:#4ade80}.wpill.reserved{background:#3b82f622;color:#60a5fa}.wpill.damaged{background:#ef444422;color:#f87171}
+.wexp{flex-basis:100%;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;cursor:default}
+.wkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-bottom:10px}.wkv span{color:var(--mute)}
+.wkvr{display:flex;gap:12px;padding:7px 0;font-size:14.5px;border-bottom:1px solid var(--line)}.wkvr:last-of-type{border-bottom:0}.wkvr span{color:var(--mute);flex:0 0 120px}
+.wbtns{display:flex;gap:8px}.wb{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.wb.pri{background:#f97316;border-color:#f97316;color:#fff}.wb.full{width:100%;display:block;margin:6px 0 14px}
+.wfab{position:fixed;bottom:84px;inset-inline-start:16px;background:#f97316;color:#fff;border:0;border-radius:16px;padding:14px 20px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 8px 20px #f9731666;z-index:25;cursor:pointer}
+body.se #main{padding-bottom:150px}
 </style>
 </head>
 <body>
@@ -685,10 +724,12 @@ function render(){if(!S.owner&&typeof PROFIT_OK!=='undefined')PROFIT_OK=false;
   if(!S.owner&&!tabs().some(x=>x[0]===S.tab)&&S.tab!=='sec')S.tab='home';if(S.tab==='sec'&&S.owner)S.tab='store';if(S.owner)$('#main').classList.add('ownstore');else $('#main').classList.remove('ownstore');
   const pend=S.reqs.filter(r=>r.status==='بانتظار التسعير').length;
   document.body.classList.toggle('se',!!S.owner);
-  if(S.owner){const st=isStaff(),T=st?[['home','🏠','الرئيسية'],['store','🚗','السيارات'],['profit','🧾','مبيعاتي']]:[['home','🏠','الرئيسية'],['store','🚗','السيارات'],['+'],['incoming','📥','الوارد'],['profit','💰','الأرباح']];
+  if(S.owner){const st=isStaff(),T=st?[['home','🏠','الرئيسية'],['store','🚗','السيارات'],['parts','🔍','القطع'],['profit','🧾','مبيعاتي']]:[['home','🏠','الرئيسية'],['store','🚗','السيارات'],['parts','🔍','القطع'],['profit','📊','الإحصائيات'],['more','⚙️','المزيد']];
     if(!T.some(x=>x[0]===S.tab))S.tab='home';
-    $('#nav').innerHTML=T.map(([k,i,l])=>k==='+'?`<button class="fab" data-o="addCar" aria-label="سيارة جديدة">+</button>`:`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${l}</button>`).join('');
-    $('#main').innerHTML=(S.tab==='home'?rOHome:{store:rStore,incoming:rIncoming,profit:rProfit}[S.tab])();renderSed();save();return}
+    $('#nav').innerHTML=T.map(([k,i,l])=>k==='more'?`<button id="moreBtn"><span class="i">${i}</span>${l}</button>`:`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${l}</button>`).join('');
+    let pp=W.part&&S.inv.find(x=>x.id===W.part);if(W.part&&!pp)W.part=null;
+    const cc=S.tab==='store'&&S.ycar&&S.ycar!=='__loose'&&S.cars.find(x=>x.id===S.ycar);
+    $('#main').innerHTML=pp?rWPart(pp):S.tab==='home'?rOHome():S.tab==='store'?(cc?rWCar(cc):S.ycar==='__loose'?`<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">قطع وبضاعة بدون سيارة</b></div><div class="wcard wgrp">${S.inv.filter(p=>!p.carId).map(p=>wRow(p,true)).join('')}</div>`:rWCars()):S.tab==='parts'?rWParts():S.tab==='incoming'?rIncoming():rWStats();renderSed();save();return}
   $('#sed').innerHTML='';
   $('#nav').innerHTML=tabs().map(([k,i,l,c])=>`<button class="${S.tab===k?'act':''}" data-tab="${k}"><span class="i">${i}</span>${t(l)}${c?`<span class="badge">${c}</span>`:''}</button>`).join('');
   const r={home:rHome,sec:rSec,my:rMy,orders:rOrders,store:rStore,yard:rYard,chat:rChat,shop:rShop,cash:rCash,incoming:rIncoming,profit:rProfit}[S.tab];$('#main').innerHTML=r();
@@ -830,7 +871,7 @@ function renderSed(){const b=$('#sed');if(!SED||!S.owner){b.innerHTML='';return}
   <div class="di"><button data-sd="theme" title="الوضع">${S.ctheme==='light'?'🌙':'☀️'}</button>${st?'':'<button data-o="nav" data-id="dash" title="لوحة التحكم">▦</button>'}<button data-sd="out" title="خروج" style="color:#f87171">⏻</button></div>
   <div class="dl">${L.map(([c,e,l,a])=>`<button ${a}><span class="ic" style="background:${c}">${e}</span>${l}<span class="ar">‹</span></button>`).join('')}</div>
   <div class="df">مركز الامتياز لقطع غيار السيارات وخدماتها</div></div>`}
-document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')){SED=!SED;renderSed();e.stopPropagation();return}
+document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')||e.target.closest('#moreBtn')){SED=!SED;renderSed();e.stopPropagation();return}
   if(e.target.closest('#srchBtn')){S.tab='store';S.ycar=null;SED=false;render();setTimeout(()=>{const q=$('#storeq');q&&q.focus()},30);return}
   const d=e.target.closest('#sed [data-sd],#sed [data-tab],#sed [data-o]');if(!d)return;SED=false;
   const k=d.dataset.sd;if(k==='close'){renderSed();return}if(k==='theme'){S.ctheme=S.ctheme==='light'?'dark':'light';render();return}
@@ -863,6 +904,90 @@ function rYCar(c){const pics=[c.img,...(c.pics||[])].filter(Boolean),av=cParts(c
   ${own?(()=>{const k=carCost(c),r=carRev(c.id),sh=av.reduce((t,p)=>t+p.price*p.qty,0),net=r-k;return `<div class="qa" style="padding:12px"><div class="sum"><div><b style="font-size:16px">${num(k)}</b><span>دفعت فيها</span></div><div><b style="font-size:16px;color:#60a5fa">${num(r)}</b><span>طلّعت منها</span></div><div><b style="font-size:16px;color:#34d399">${num(sh)}</b><span>باقي على الرف</span></div></div>
   <div style="text-align:center;margin-top:8px;font-weight:800;color:${net>=0?'#34d399':'#fb923c'}">${net>=0?'✅ ربحت منها '+num(net)+' د.ل':'⏳ باقي '+num(-net)+' د.ل وترجع حقها'}</div></div>`})():''}
   ${own?`<button class="btn sm o" data-o="addPartCar" data-car="${c.id}">➕ زيد قطعة للسيارة</button><br><br>`:''}${partsList(av)}`}
+// ================== واجهة نمط WreckLog (للمالك والعمال) ==================
+const W={cq:'',pq:'',pf:'all',sq:'',sf:'avail',col:{},part:null};
+const wDays=p=>{const c=p.carId&&S.cars.find(x=>x.id===p.carId);const d=p.date||(c&&c.date)||Date.now();return Math.max(0,Math.floor((Date.now()-d)/864e5))};
+const wPics=o=>[o.img,...(o.pics||[])].filter(Boolean);
+const wPL=v=>`<b class="${v>=0?'wg':'wr'}">${v<0?'-':''}${num(Math.abs(v))}</b>`;
+const wPill=p=>{const st=pStatus(p);return `<span class="wpill ${st}">${PST[st][0]}</span>`};
+function wRow(p,showCar){const own=S.owner&&!isStaff(),op=OPENP===p.id,im=wPics(p)[0];
+  return `<div class="wrow ${op?'open':''}" data-wp="${p.id}">${showCar?(im?`<img class="wth" src="${im}">`:`<div class="wth">${CATICON[p.cat]||'📦'}</div>`):''}
+   <div class="grow"><b>${esc(p.name)}</b><small>${showCar?esc(p.car||'بدون سيارة')+' · ':''}${p.oem&&p.oem!=='بدون رقم'?'<span class="ltr">'+esc(p.oem)+'</span> · ':''}${wDays(p)} يوم · ${num(p.price)} د.ل</small></div>
+   ${showCar?`<span class="wpr">${num(priceOf(p))} د.ل</span>`:wPill(p)}<span class="wch">${op?'⌃':'‹'}</span>
+   ${op?`<div class="wexp"><div class="wkv"><span>المكان</span><b>${esc(p.shelf||'—')}</b><span>الحالة</span><b>${PST[pStatus(p)][0]} • ${esc(p.cond||'سليمة')}</b><span>السعر</span><b>${num(p.price)} د.ل${own?' • جملة '+num(p.whole):''}</b></div>
+    <div class="wbtns">${p.qty>0?`<button class="wb pri" data-pa="sell" data-id="${p.id}">🧾 بيع</button>`:''}${own?`<button class="wb" data-pa="edit" data-id="${p.id}">✏️ تعديل</button>`:''}<button class="wb" data-wpage="${p.id}">📄 التفاصيل</button></div></div>`:''}</div>`}
+function wPhotos(o,kind){const own=S.owner&&!isStaff(),ps=wPics(o);
+  return `<div class="wcard"><div class="wct"><span class="wo">🖼️ الصور (${ps.length}/10)</span>${own&&ps.length<10?`<button class="wlink" data-wph="${kind}:${o.id}">📷 إضافة</button>`:''}</div>
+  ${ps.length?`<div class="wthumbs">${ps.map((u,i)=>`<div><img src="${u}" data-wzoom="${i}">${own?`<button data-wphdel="${kind}:${o.id}:${i}">✕</button>`:''}</div>`).join('')}</div>`:`<div class="mute" style="font-size:13px">ما فيش صور${own?' — اضغط «إضافة»':''}</div>`}</div>`}
+// ---- قائمة السيارات ----
+function rWCars(){const q=norm(W.cq),own=S.owner&&!isStaff();
+  const cs=S.cars.filter(c=>!q||norm(`${c.title} ${c.color} ${c.vin} ${c.id}`).includes(q)).sort((a,b)=>(b.date||0)-(a.date||0));
+  const loose=S.inv.filter(p=>!p.carId&&p.qty>0);
+  return `<div class="wh"><h1>السيارات</h1><span class="mute">${cs.length} سيارة</span></div>
+  <div class="wsearch">🔍<input id="wcq" placeholder="ابحث بالسيارة أو اللون أو الشاصي..." value="${esc(W.cq)}"></div>
+  ${cs.map(c=>{const ps=cParts(c.id),av=ps.filter(p=>p.qty>0).length,pl=carRev(c.id)-carCost(c),im=wPics(c)[0];
+   return `<div class="wcar" data-ycar="${c.id}">${im?`<img src="${im}">`:`<div class="wcimg">${carSvg(c.make||c.title)}</div>`}<div class="grow"><b>${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>
+    <small>${c.id}${c.color?' · '+esc(c.color):''}${c.km?' · '+num(c.km)+' كم':''}</small>
+    <div class="wmini"><span>${ps.length} قطعة</span><span class="wo">${av} متوفرة</span>${own?`<span>${wPL(pl)}</span>`:''}${carStatus(c)==='مباعة بالكامل'?'<span class="wpill sold">مخلّصة</span>':''}</div></div><span class="wch">‹</span></div>`}).join('')||'<div class="wcard mute">ما فيش سيارات بعد</div>'}
+  ${loose.length?`<div class="wcar" data-ycar="__loose"><div class="wcimg" style="font-size:30px">📦</div><div class="grow"><b>قطع وبضاعة بدون سيارة</b><small>${loose.length} قطعة متوفرة</small></div><span class="wch">‹</span></div>`:''}
+  ${own?'<button class="wfab" data-o="addCar">＋ سيارة</button>':''}`}
+// ---- صفحة السيارة ----
+function rWCar(c){const own=S.owner&&!isStaff(),all=cParts(c.id),q=norm(W.pq);
+  const inS=all.filter(p=>p.qty>0),sold=all.filter(p=>p.qty<=0),k=carCost(c),r=carRev(c.id),pot=r+inS.reduce((t,p)=>t+p.price*p.qty,0),cap=pot?Math.round(r/pot*100):0;
+  const f=W.pf==='avail'?inS:W.pf==='sold'?sold:all,fl=f.filter(p=>!q||norm(`${p.name} ${p.oem} ${p.id}`).includes(q));
+  const groups={};fl.forEach(p=>(groups[p.cat||'أخرى']=groups[p.cat||'أخرى']||[]).push(p));
+  return `<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>${own?`<button class="wic" data-o="editCar2" data-id="${c.id}">✏️</button><button class="wic" data-wdelcar="${c.id}">🗑</button>`:''}</div>
+  <div class="mute" style="margin:-4px 2px 8px;font-size:13px">${c.id}${c.color?' · '+esc(c.color):''}${c.km?' · '+num(c.km)+' كم':''}${c.vin?' · <span class="ltr">'+esc(c.vin)+'</span>':''}</div>
+  ${c.notes?`<div class="wwarn">⚠️ ${esc(c.notes)}</div>`:''}
+  <div class="wkpi">${[[all.length,'القطع',''],[inS.length,'متوفرة','wo'],[sold.length,'مباعة','wg']].map(([v,l,cl])=>`<div><b class="${cl}">${v}</b><span>${l}</span></div>`).join('')}${own?`<div>${wPL(r-k)}<span>ربح/خسارة</span></div>`:''}</div>
+  ${own?`<div class="wcard"><div class="wct"><span class="mute" style="font-size:12px">قيمة السيارة لو تباعت كلها</span><span class="mute" style="font-size:12px">رجع ${cap}% <b class="wg">${num(r)}</b></span></div><b class="wo" style="font-size:22px">${num(pot)} د.ل</b><div class="wbar"><i style="width:${cap}%"></i></div><div class="mute" style="font-size:12px;margin-top:6px">دفعت فيها ${num(k)} د.ل • ${r>=k?'✅ رجع حقها':'باقي '+num(k-r)+' د.ل وترجع حقها'}</div></div>`:''}
+  ${wPhotos(c,'car')}
+  <div class="wchips">${[['all','الكل',all.length],['avail','متوفرة',inS.length],['sold','مباعة',sold.length]].map(([k2,l,n])=>`<button class="${W.pf===k2?'on':''}" data-wpf="${k2}">${l} (${n})</button>`).join('')}</div>
+  <div class="wsearch">🔍<input id="wpq" placeholder="ابحث في القطع..." value="${esc(W.pq)}"></div>
+  ${Object.entries(groups).map(([g,ps])=>{const cl=W.col[c.id+g];return `<div class="wcard wgrp"><div class="wgh" data-wcol="${esc(c.id+g)}"><span class="wbarv"></span><b>${esc(g)}</b><span class="mute">${ps.length}</span><span class="wch" style="margin-inline-start:auto">${cl?'⌄':'⌃'}</span></div>${cl?'':ps.map(p=>wRow(p,false)).join('')}</div>`}).join('')||'<div class="wcard mute">ما فيش قطع</div>'}
+  ${own?`<button class="wfab" data-o="addPartCar" data-car="${c.id}">＋ إضافة قطعة</button>`:''}`}
+// ---- صفحة القطعة ----
+function rWPart(p){const own=S.owner&&!isStaff(),c=p.carId&&S.cars.find(x=>x.id===p.carId),kv=a=>a.filter(x=>x[1]!==undefined&&x[1]!=='').map(([k,v,cl])=>`<div class="wkvr"><span>${k}</span><b class="${cl||''}">${v}</b></div>`).join('');
+  return `<div class="wtop"><button class="wic" data-wpage="">→</button><b class="grow">${esc(p.name)}</b>${own?`<button class="wic" data-pa="edit" data-id="${p.id}">✏️</button>`:''}</div>
+  ${wPhotos(p,'part')}
+  <div class="wcard"><h3>تعريف القطعة</h3>${kv([['🏷️ رقم المخزون',p.id,'wo'],['اسم القطعة',esc(p.name)],['رقم القطعة',p.oem&&p.oem!=='بدون رقم'?`<span class="ltr">${esc(p.oem)}</span>`:'—'],['📍 المكان',esc(p.shelf||'—')],['الحالة الفنية',esc(p.cond||'سليمة')],['الوضع',wPill(p)],['في الساحة من',wDays(p)+' يوم']])}</div>
+  ${c?`<div class="wcard"><h3>السيارة المصدر</h3>${kv([['السنة',c.year],['الشركة',esc(c.make||'')],['الموديل',esc(c.model||'')],['العداد',c.km?num(c.km)+' كم':''],['اللون',esc(c.color||'')],['الشاصي',c.vin?`<span class="ltr">${esc(c.vin)}</span>`:'']])}<button class="wlink" data-ycar="${c.id}" data-wpage="">← افتح السيارة</button></div>`:''}
+  <div class="wcard"><h3>السعر</h3>${kv([['سعر القطاعي',num(p.price)+' د.ل','wo'],['سعر الجملة',num(p.whole)+' د.ل'],...(own&&p.cost>0?[['سعر الشراء',num(p.cost)+' د.ل']]:[])])}</div>
+  ${p.desc?`<div class="wcard"><h3>ملاحظات</h3><div>${esc(p.desc)}</div></div>`:''}
+  ${p.qty>0?`<button class="wb pri full" data-pa="sell" data-id="${p.id}" style="padding:14px;font-size:16px">🧾 بيع بـ ${num(priceOf(p))} د.ل</button>`:''}`}
+// ---- كل القطع (بحث) ----
+function rWParts(){const q=norm(W.sq),F={all:()=>true,avail:p=>p.qty>0&&pStatus(p)==='avail',sold:p=>p.qty<=0,reserved:p=>pStatus(p)==='reserved',damaged:p=>pStatus(p)==='damaged'};
+  let l=S.inv.filter(F[W.sf]||F.all);if(q){const ws=q.split(' ').filter(Boolean);l=l.filter(p=>{const h=norm(`${p.name} ${p.kw||''} ${p.oem} ${p.id} ${p.car}`);return ws.every(w=>h.includes(w))})}
+  return `<div class="wh"><h1>القطع</h1></div><div class="wsearch">🔍<input id="wsq" placeholder="ابحث بالاسم أو الرقم أو السيارة..." value="${esc(W.sq)}"></div>
+  <div class="wchips">${[['all','الكل'],['avail','متوفرة'],['reserved','محجوزة'],['sold','مباعة'],['damaged','تالفة']].map(([k,t2])=>`<button class="${W.sf===k?'on':''}" data-wsf="${k}">${t2}</button>`).join('')}</div>
+  <div class="mute" style="font-size:12px;margin:0 4px 6px">${l.length} قطعة</div><div class="wcard wgrp">${l.slice(0,200).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش نتائج</div>'}</div>${l.length>200?'<div class="mute">يظهر أول 200 — دقّق البحث</div>':''}`}
+// ---- الإحصائيات ----
+function rWStats(){const st=isStaff();if(st)return rProfit();if(!PROFIT_OK)return rProfit();
+  const rev=S.sales.filter(isInvoice).reduce((t,s)=>t+s.total,0),buy=S.cars.reduce((t,c)=>t+carBuy(c),0),exp=S.exp.reduce((t,e)=>t+e.a,0),pl=rev-buy-exp;
+  const inS=S.inv.filter(p=>p.qty>0),old=[...inS].sort((a,b)=>wDays(b)-wDays(a)).slice(0,8);
+  return `<div class="wh"><h1>الإحصائيات</h1></div>
+  <div class="wcard"><h3 class="mute">المالية (من الأول)</h3><div class="wkpi k3"><div><b>${num(rev)}</b><span>المبيعات</span></div><div><b class="wo">${num(buy+exp)}</b><span>الشراء والمصاريف</span></div><div>${wPL(pl)}<span>ربح/خسارة</span></div></div>
+   <div class="mute" style="font-size:12px;margin-top:8px">🔧 قيمة القطع الباقية للبيع: <b class="wg">${num(inS.reduce((t,p)=>t+p.price*p.qty,0))} د.ل</b></div></div>
+  <div class="wcard"><h3 class="mute">المخزون</h3><div class="wkpi k3"><div><b>${S.cars.length}</b><span>سيارة</span></div><div><b>${S.inv.length}</b><span>قطعة</span></div><div><b class="wo">${inS.length}</b><span>متوفرة</span></div>
+   <div><b class="wg">${S.inv.filter(p=>p.qty<=0).length}</b><span>مباعة</span></div><div><b>${S.inv.filter(p=>pStatus(p)==='reserved').length}</b><span>محجوزة</span></div><div><b>${inS.reduce((t,p)=>t+p.qty,0)}</b><span>إجمالي الكمية</span></div></div></div>
+  <div class="wcard wgrp"><h3 class="mute" style="padding:0 4px">أقدم قطع ما تباعتش</h3><div class="mute" style="font-size:12px;padding:0 4px 6px">قطع متوفرة من زمان — فكّر تنقّص سعرها</div>
+   ${old.map(p=>`<div class="wrow" data-wp="${p.id}"><div class="grow"><b>${esc(p.name)}</b><small>${esc(p.car||'')}</small></div><b class="${wDays(p)>90?'wr':'wo'}">${wDays(p)} يوم</b></div>`).join('')||'<div class="mute">—</div>'}</div>
+  ${rProfit().replace(/^<h2>💰 أرباحي ومبيعاتي<\/h2>/,'<div class="wh"><h1 style="font-size:18px">المبيعات حسب الفترة</h1></div>')}`}
+// أحداث
+document.addEventListener('click',e=>{const t=e.target;
+  const ph=t.closest('[data-wph]');if(ph){const[k,id]=ph.dataset.wph.split(':'),o=k==='car'?S.cars.find(x=>x.id===id):S.inv.find(x=>x.id===id);if(o)pickImage(d=>{if(!o.img)o.img=d;else{o.pics=o.pics||[];o.pics.push(d)}render();toast('تم حفظ الصورة')});e.stopPropagation();return}
+  const pd=t.closest('[data-wphdel]');if(pd){const[k,id,i]=pd.dataset.wphdel.split(':'),o=k==='car'?S.cars.find(x=>x.id===id):S.inv.find(x=>x.id===id);e.stopPropagation();if(o)confirmBox('تحذف الصورة؟',()=>{if(+i===0)o.img=(o.pics||[]).shift()||'';else o.pics.splice(+i-1,1);render()});return}
+  const z=t.closest('[data-wzoom]');if(z){modal(`<img src="${z.src}" style="width:100%;border-radius:12px">`);return}
+  const pg=t.closest('[data-wpage]');if(pg&&!t.closest('[data-pa]')){W.part=pg.dataset.wpage||null;OPENP=null;if(pg.dataset.ycar!==undefined){S.ycar=pg.dataset.ycar||null;S.tab='store'}render();window.scrollTo(0,0);e.stopPropagation();return}
+  const wp=t.closest('[data-wp]');if(wp&&!t.closest('.wexp')){OPENP=OPENP===wp.dataset.wp?null:wp.dataset.wp;render();e.stopPropagation();return}
+  const pf=t.closest('[data-wpf]');if(pf){W.pf=pf.dataset.wpf;render();return}
+  const sf=t.closest('[data-wsf]');if(sf){W.sf=sf.dataset.wsf;render();return}
+  const cl=t.closest('[data-wcol]');if(cl){W.col[cl.dataset.wcol]=!W.col[cl.dataset.wcol];render();return}
+  const dc=t.closest('[data-wdelcar]');if(dc){const c=S.cars.find(x=>x.id===dc.dataset.wdelcar);e.stopPropagation();if(!c)return;if(S.sales.some(s=>saleItems(s).some(i=>i.carId===c.id||cParts(c.id).some(p=>p.id===i.partId)))){toast('السيارة عليها مبيعات — ما تنحذفش','#b91c1c');return}
+    confirmBox(`تحذف ${c.title} وكل قطعها؟`,()=>{S.inv=S.inv.filter(p=>p.carId!==c.id);S.cars=S.cars.filter(x=>x!==c);S.ycar=null;render()});return}
+},true);
+document.addEventListener('input',e=>{const id=e.target.id;if(!['wcq','wpq','wsq'].includes(id))return;W[id.slice(1)]=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}});
+
 function rStore(){
   const q=S.q.trim(),bm=S.bMake,bmo=S.bModel,srcF=p=>S.src==='الكل'||p.src===S.src;
   const top=`<input id="storeq" placeholder="🔍 بحث" value="${esc(S.q)}">
@@ -1640,7 +1765,7 @@ function createCar(o){const cat=CATALOG.find(c=>c.make===o.make&&norm(c.model)==
   const c={id:nid('CAR'),make:o.make,model:o.model,year:o.year||'',title:`${o.make} ${o.model} ${o.year||''}`.trim(),vin:o.vin||'',color:o.color||'',km:o.km||'',loc:o.loc||'',src:o.src||'',buy:+o.buy||0,date:o.date||Date.now(),status:'متوفرة',img:o.img,doc:o.doc};
   S.cars.unshift(c);if(o.img&&!S.mimg[c.make+'|'+c.model])S.mimg[c.make+'|'+c.model]=o.img;
   if(+o.extra>0)S.exp.push({t:'ونش ونقل وفك: '+c.title,a:+o.extra,cat:'ونش ونقل',carId:c.id,date:c.date});
-  (o.parts||PL()).forEach(t=>{const price=Math.round(t.p*f/5)*5;S.inv.unshift({id:nid('PRT'),oem:oem[t.n]||'بدون رقم',name:t.n,kw:t.kw||'',en:t.en||'',cat:t.cat,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price,whole:Math.round(price*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id})});return c}
+  (o.parts||PL()).forEach(t=>{const price=Math.round(t.p*f/5)*5;S.inv.unshift({id:nid('PRT'),oem:oem[t.n]||'بدون رقم',name:t.n,kw:t.kw||'',en:t.en||'',cat:t.cat,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price,whole:Math.round(price*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:c.date})});return c}
 function addCarFull(){let img=null,doc=null;const yrs=[];for(let y=new Date().getFullYear()+1;y>=1990;y--)yrs.push(y);
   const m=modal(`<h3>🚗 سيارة جديدة</h3>
   <button class="carpick" id="pc"><img id="vc" style="display:none"><span id="pct">📷<br>صوّر السيارة أو اختار صورة</span></button>
@@ -1686,7 +1811,7 @@ function addPartToCar(c){const m=modal(`<h3>+ قطعة لـ ${esc(c.title)}</h3>
   <div class="err" id="e"></div><br><button class="btn full" id="ok">إضافة</button>`);const q=i=>m.querySelector(i);
   q('#n').oninput=()=>{const t=PL().find(x=>x.n===q('#n').value);if(t){q('#c').value=t.cat;if(!q('#p').value)q('#p').value=t.p}};
   q('#ok').onclick=()=>{const n=q('#n').value.trim(),p=+q('#p').value;if(!n||!(p>0)){q('#e').textContent='اكتب الاسم والسعر';return}
-    S.inv.unshift({id:nid('PRT'),oem:'بدون رقم',name:n,kw:(PL().find(x=>x.n===n)||{}).kw||'',en:'',cat:q('#c').value,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price:p,whole:Math.round(p*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id});m.remove();render();toast('تمت الإضافة')}}
+    S.inv.unshift({id:nid('PRT'),oem:'بدون رقم',name:n,kw:(PL().find(x=>x.n===n)||{}).kw||'',en:'',cat:q('#c').value,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price:p,whole:Math.round(p*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:Date.now()});m.remove();render();toast('تمت الإضافة')}}
 function sellRest(c){const av=cParts(c.id).filter(p=>p.qty>0);const sum=av.reduce((a,p)=>a+p.price,0);
   const m=modal(`<h3>بيع المتبقي بالكامل — ${esc(c.title)}</h3><p>${av.length} قطعة، قيمتها المتوقعة ${money(sum)}</p><label class="f">سعر البيع الكلي (د.ل)</label><input id="v" type="number" value="${sum}"><label class="f">اسم الزبون</label><input id="cu"><br><br><button class="btn full" id="ok">متابعة للدفع</button>`);
   m.querySelector('#ok').onclick=()=>{const v=+m.querySelector('#v').value;if(!(v>0))return;const k=v/sum;m.remove();
@@ -1725,7 +1850,7 @@ document.addEventListener('click',e=>{if(!S.owner)return;const b=e.target.closes
     case'sellPart':{const p=P();sellItems([{partId:p.id,carId:p.carId,name:p.name,price:priceOf(p)}]);return}
     case'editPart':editPartO(P());return;
     case'reserve':P().st='reserved';toast('تم حجز القطعة ⏳');break;case'damage':P().st='damaged';toast('تم تعليمها تالفة ⚠️');break;case'restore':delete P().st;break;
-    case'addPartCar':addPartToCar(b.dataset.car?S.cars.find(x=>x.id===b.dataset.car):C());return;case'carExp':expModal(O.car);return;case'editCar':editCar(C());return;case'carPhotos':carDocs(O.car);return;
+    case'editCar2':editCar(S.cars.find(x=>x.id===id));return;case'addPartCar':addPartToCar(b.dataset.car?S.cars.find(x=>x.id===b.dataset.car):C());return;case'carExp':expModal(O.car);return;case'editCar':editCar(C());return;case'carPhotos':carDocs(O.car);return;
     case'sellRest':sellRest(C());return;
     case'delCar':{const c=C();if(cParts(c.id).some(p=>saleSold(p.id))){toast('السيارة عليها فواتير — ما تنحذفش','#b91c1c');return}
       confirmBox('تحذف '+esc(c.title)+' وكل قطعها؟',()=>{S.inv=S.inv.filter(p=>p.carId!==c.id);S.exp=S.exp.filter(x=>x.carId!==c.id);S.cars=S.cars.filter(x=>x!==c);O.page='cars';render()});return}
@@ -1909,7 +2034,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reserve],[
   if(d.mimg!==undefined){e.stopPropagation();const k=S.bMake+'|'+d.mimg;pickImage(im=>{S.mimg[k]=im;render();toast('تم حفظ صورة الموديل')});return}
   const ctr=()=>document.querySelectorAll('.strip .tile.on').forEach(x=>x.scrollIntoView({inline:'center',block:'nearest'}));if(d.bm!==undefined){S.bMake=d.bm;S.bModel='';render();ctr();return}
   if(d.bmo!==undefined){S.bModel=d.bmo;render();ctr();return}
-  if(d.tab){OPENP=null;if(S.tab===d.tab)S.ycar=null;if(d.tab!=='profit')PROFIT_OK=false;S.tab=d.tab;render();window.scrollTo(0,0)}
+  if(d.tab){OPENP=null;if(typeof W!=='undefined')W.part=null;if(S.tab===d.tab)S.ycar=null;if(d.tab!=='profit')PROFIT_OK=false;S.tab=d.tab;render();window.scrollTo(0,0)}
   else if(d.src){S.src=d.src;render()}
   else if(d.part){if(S.owner){OPENP=OPENP===d.part?null:d.part;render()}else partDetails(d.part)}
   else if(d.cat)dismantle(d.cat);
