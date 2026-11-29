@@ -854,6 +854,8 @@ function rYCar(c){const pics=[c.img,...(c.pics||[])].filter(Boolean),av=cParts(c
   return `<button class="btn sm g" data-ycar="">→ رجوع</button>
   <div class="ygal">${pics.length?pics.map((u,i)=>`<div class="yp"><img src="${u}" alt="">${own?`<button class="btn sm g" data-ypdel="${i}">🗑</button>`:''}</div>`).join(''):`<div class="yp yph">${carSvg(c.make||c.title,true)}</div>`}${own?`<button class="yp yadd" data-ypadd="1">📷<br>زيد صورة</button>`:''}</div>
   <h2 style="margin-bottom:2px">${esc(c.make||'')} ${esc(c.model||c.title)} ${c.year||''}</h2><div class="mute" style="margin-bottom:10px">${av.length} قطعة متوفرة${c.color?' • '+esc(c.color):''}</div>
+  ${own?(()=>{const k=carCost(c),r=carRev(c.id),sh=av.reduce((t,p)=>t+p.price*p.qty,0),net=r-k;return `<div class="qa" style="padding:12px"><div class="sum"><div><b style="font-size:16px">${num(k)}</b><span>دفعت فيها</span></div><div><b style="font-size:16px;color:#60a5fa">${num(r)}</b><span>طلّعت منها</span></div><div><b style="font-size:16px;color:#34d399">${num(sh)}</b><span>باقي على الرف</span></div></div>
+  <div style="text-align:center;margin-top:8px;font-weight:800;color:${net>=0?'#34d399':'#fb923c'}">${net>=0?'✅ ربحت منها '+num(net)+' د.ل':'⏳ باقي '+num(-net)+' د.ل وترجع حقها'}</div></div>`})():''}
   ${own?`<button class="btn sm o" data-o="addPartCar" data-car="${c.id}">➕ زيد قطعة للسيارة</button><br><br>`:''}${partsList(av)}`}
 function rStore(){
   const q=S.q.trim(),bm=S.bMake,bmo=S.bModel,srcF=p=>S.src==='الكل'||p.src===S.src;
