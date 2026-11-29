@@ -329,6 +329,8 @@ html[dir=ltr] #sed .dr{right:auto;left:0}
 #sed .dl .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 #sed .dl .ar{margin-inline-start:auto;color:#64748b}
 #sed .df{padding:12px 18px;color:#64748b;font-size:12px;border-top:1px solid #334155}
+.sheet{position:relative}.mx{position:sticky;top:0;float:left;margin:-6px -6px 4px 0;width:36px;height:36px;border-radius:50%;border:0;background:#8883;color:inherit;font-size:18px;cursor:pointer;z-index:2}html[dir=ltr] .mx{float:right}
+.modal .bigimg{cursor:pointer}
 </style>
 </head>
 <body>
@@ -664,7 +666,8 @@ function pickImage(cb){const inp=document.createElement('input');inp.type='file'
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const M=520,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=rd.result};rd.readAsDataURL(f)};inp.click()}
 
 // ================== نوافذ ==================
-function modal(html,center){const m=document.createElement('div');m.className='modal'+(center?' center':'');m.innerHTML=`<div class="sheet">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)m.remove()});$('#modals').appendChild(m);return m}
+function modal(html,center){const m=document.createElement('div');m.className='modal'+(center?' center':'');m.innerHTML=`<div class="sheet"><button class="mx" aria-label="إغلاق">✕</button>${html}</div>`;m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.mx'))m.remove()});$('#modals').appendChild(m);try{history.pushState({m:1},'')}catch(_){}return m}
+window.addEventListener('popstate',()=>{const ms=document.querySelectorAll('#modals .modal');if(ms.length)ms[ms.length-1].remove();else if(S.owner&&S.ycar){S.ycar=null;render()}else if(SED){SED=false;renderSed()}});
 const closeAll=()=>$('#modals').innerHTML='';
 
 // ================== الواجهة ==================
@@ -882,6 +885,7 @@ function partDetails(id){
   ${S.owner?`المكان: ${esc(p.shelf)}<br>`:''}الحالة: ${esc(p.src)}${S.owner?' • الكمية: '+p.qty:''}<br>${esc(p.desc)}</p>
   <p><b>${S.owner?`قطاعي: ${money(p.price)} | جملة: ${money(p.whole)}${p.cost>0&&!isStaff()?' | شراء: '+money(p.cost):''}`:`السعر: ${money(p.price)}`}</b></p>
   ${S.owner?`<button class="btn full" id="sell" ${p.qty<=0?'disabled':''}>${p.qty>0?'🧾 بيع بـ '+money(priceOf(p)):'نفدت الكمية'}</button>`:`<button class="btn full" id="buy" ${p.qty<=0?'disabled':''}>🛒 اطلب القطعة (استلام أو توصيل)</button><br><br><button class="btn o full" id="ask">💬 اسأل عليها في الرد الآلي</button>`}`);
+  m.querySelectorAll('.bigimg,h3').forEach(x=>x.addEventListener('click',e=>{if(!e.target.closest('button'))m.remove()}));
   m.querySelector('#ph')?.addEventListener('click',()=>pickImage(d=>{p.img=d;render();m.remove();partDetails(p.id);toast('تم حفظ الصورة')}));
   m.querySelector('#rmph')?.addEventListener('click',()=>{delete p.img;render();m.remove();partDetails(p.id)});
   m.querySelector('#ep')?.addEventListener('click',()=>{m.remove();editPartO(p)});
