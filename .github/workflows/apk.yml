@@ -1,0 +1,44 @@
+name: بناء تطبيق أندرويد APK
+on:
+  push:
+    branches: [main]
+    paths: ['android-app/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        working-directory: android-app
+        run: |
+          npm install
+          mkdir -p www
+          cp ../index.html ../manifest.json ../sw.js ../icon-192.png ../icon-512.png www/
+          npx cap add android
+          RES=android/app/src/main/res
+          rm -f $RES/mipmap-anydpi-v26/ic_launcher.xml $RES/mipmap-anydpi-v26/ic_launcher_round.xml
+          for d in $RES/mipmap-*dpi; do cp ../icon-192.png $d/ic_launcher.png; cp ../icon-192.png $d/ic_launcher_round.png; cp ../icon-192.png $d/ic_launcher_foreground.png; done
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../imtiyaz.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: مركز الامتياز — أندرويد ${{ github.run_number }}
+          body: نزّل ملف imtiyaz.apk وركّبه على الجوال.
+          files: imtiyaz.apk
+          make_latest: true

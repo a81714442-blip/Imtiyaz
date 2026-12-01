@@ -1,0 +1,13 @@
+{
+  "appId": "ly.imtiyaz.autoparts",
+  "appName": "مركز الامتياز",
+  "webDir": "www",
+  "server": {
+    "url": "https://a81714442-blip.github.io/Imtiyaz/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#120f0c"
+  }
+}
