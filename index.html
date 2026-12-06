@@ -623,6 +623,12 @@ async function dbConnect(c,mode){const has=await dbTest(c);Object.assign(CFG,{ur
   save();await syncNow();return has}
 const linkCode=(withAi)=>btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key,s:CFG.shop,...(withAi&&CFG.ai?{a:CFG.ai}:{})}))));
 const readLink=t=>{const j=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));return{url:j.u,key:j.k,shop:j.s,ai:j.a}};
+function autoSetup(){const h=location.hash||'';if(!h.startsWith('#setup='))return;const code=decodeURIComponent(h.slice(7));try{history.replaceState(null,'',location.pathname+location.search)}catch(_){location.hash=''}
+  let c;try{c=readLink(code)}catch(_){toast('رابط الربط مش صحيح','#b91c1c');return}
+  if(dbOn()&&CFG.shop===c.shop&&CFG.url===c.url){toast('✅ الجهاز مربوط من قبل');return}
+  dbModal();const m=document.querySelector('#modals .modal:last-child')||document;const lc=m.querySelector('#lc');if(!lc)return;
+  const det=m.querySelector('details');if(det)det.open=true;m.querySelector('#u').value=c.url;m.querySelector('#k').value=c.key;m.querySelector('#s').value=c.shop;
+  m.querySelector('#e').insertAdjacentHTML('beforebegin','<div class="okt" style="margin:8px 0">✅ البيانات تعبّت وحدها من الرابط — اضغط «ربط»</div>')}
 function dbModal(){const m=modal(`<h3>🔗 ربط الجهاز بقاعدة البيانات</h3>
   <div class="mute">لو عندك جهاز مربوط قبل: من «الإعدادات» فيه، انسخ «رمز الربط» والصقه هنا. ولو هذا أول جهاز: عبّي بيانات Supabase تحت.</div>
   <label class="f">رمز الربط (من جهاز ثاني)</label><textarea id="lc" style="width:100%;height:60px" class="ltr" placeholder="الصق الرمز هنا"></textarea>
@@ -2088,7 +2094,7 @@ $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';render()};
 $('#wsBtn').onclick=()=>{S.ws=!S.ws;render()};
 $('#lockBtn').onclick=lock;
 load();useRemoteAI();render();if(dbOn())syncNow();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}setTimeout(autoSetup,300);addEventListener('hashchange',autoSetup);
 (()=>{const sp=$('#splash');if(CFG.internal!==false){sp.remove();return}const hide=()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),400)};
   if(S.user){$('#spUser').innerHTML=`<button class="sbtn s1" id="spCont">متابعة كـ ${esc(S.user.name)} ←</button>`;$('#spLogin').className='sbtn s2';$('#spLogin').textContent='📱 دخول برقم آخر';$('#spCont').onclick=hide}
   $('#spLogin').onclick=()=>{hide();login()};$('#spGuest').onclick=hide;$('#spOwner').onclick=()=>{hide();lock()}})();
