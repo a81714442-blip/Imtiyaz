@@ -1002,7 +1002,7 @@ function rWParts(){const q=norm(W.sq),F={all:()=>true,avail:p=>p.qty>0&&pStatus(
   let l=S.inv.filter(F[W.sf]||F.all);if(q){const ws=q.split(' ').filter(Boolean);l=l.filter(p=>{const h=norm(`${p.name} ${p.kw||''} ${p.oem} ${p.id} ${p.car}`);return ws.every(w=>h.includes(w))})}
   return `<div class="wh"><h1>القطع</h1></div><div class="wsearch">🔍<input id="wsq" placeholder="ابحث بالاسم أو الرقم أو السيارة..." value="${esc(W.sq)}"></div>
   <div class="wchips">${[['all','الكل'],['avail','متوفرة'],['reserved','محجوزة'],['sold','مباعة'],['damaged','تالفة']].map(([k,t2])=>`<button class="${W.sf===k?'on':''}" data-wsf="${k}">${t2}</button>`).join('')}</div>
-  <div class="mute" style="font-size:12px;margin:0 4px 6px">${l.length} قطعة</div><div class="wcard wgrp">${l.slice(0,200).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش نتائج</div>'}</div>${l.length>200?'<div class="mute">يظهر أول 200 — دقّق البحث</div>':''}${S.owner&&!isStaff()?'<button class="wfab" data-o="newPart">＋ قطعة لوحدها</button>':''}`}
+  <div class="mute" style="font-size:12px;margin:0 4px 6px">${l.length} قطعة</div><div class="wcard wgrp">${l.slice(0,W.lim||60).map(p=>wRow(p,true)).join('')||'<div class="mute" style="padding:10px">ما فيش نتائج</div>'}</div>${l.length>(W.lim||60)?`<button class="wb full" data-wmore="1">عرض المزيد (${l.length-(W.lim||60)})</button>`:''}${S.owner&&!isStaff()?'<button class="wfab" data-o="newPart">＋ قطعة لوحدها</button>':''}`}
 // ---- الإحصائيات ----
 function rWStats(){const st=isStaff();if(st)return rProfit();if(!PROFIT_OK)return rProfit();
   const rev=S.sales.filter(isInvoice).reduce((t,s)=>t+s.total,0),buy=S.cars.reduce((t,c)=>t+carBuy(c),0),exp=S.exp.reduce((t,e)=>t+e.a,0),pl=rev-buy-exp;
@@ -1022,6 +1022,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const z=t.closest('[data-wzoom]');if(z){modal(`<img src="${z.src}" style="width:100%;border-radius:12px">`);return}
   const pg=t.closest('[data-wpage]');if(pg&&!t.closest('[data-pa]')){W.part=pg.dataset.wpage||null;OPENP=null;if(pg.dataset.ycar!==undefined){S.ycar=pg.dataset.ycar||null;S.tab='store'}render();window.scrollTo(0,0);e.stopPropagation();return}
   const wp=t.closest('[data-wp]');if(wp&&!t.closest('.wexp')){OPENP=OPENP===wp.dataset.wp?null:wp.dataset.wp;render();e.stopPropagation();return}
+  if(t.closest('[data-wmore]')){W.lim=(W.lim||60)+60;render();return}
+  const sf0=t.closest('[data-wsf]');if(sf0)W.lim=60;
   const pf=t.closest('[data-wpf]');if(pf){W.pf=pf.dataset.wpf;render();return}
   const sf=t.closest('[data-wsf]');if(sf){W.sf=sf.dataset.wsf;render();return}
   const cl=t.closest('[data-wcol]');if(cl){W.col[cl.dataset.wcol]=!W.col[cl.dataset.wcol];render();return}
