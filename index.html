@@ -375,7 +375,7 @@ body.se #main{padding-bottom:150px}
 </head>
 <body>
 <header>
-  <button class="hbtn se-only" id="menuBtn" aria-label="القائمة">☰</button><div class="se-only se-title" id="seTitle">مركز الامتياز</div>
+  <button class="hbtn se-only" id="backBtn" aria-label="رجوع" onclick="navBack()" style="visibility:hidden;font-size:24px">→</button><button class="hbtn se-only" id="menuBtn" aria-label="القائمة">☰</button><div class="se-only se-title" id="seTitle">مركز الامتياز</div>
   <div class="brand"><div class="ar">مركز الامتياز</div><div class="en">AL-IMTIYAZ CENTER</div></div>
   <button class="hbtn" id="thBtn" title="الوضع">🌙</button>
   <button class="hbtn" id="langBtn"></button>
@@ -623,6 +623,7 @@ async function dbConnect(c,mode){const has=await dbTest(c);Object.assign(CFG,{ur
   save();await syncNow();return has}
 const linkCode=(withAi)=>btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key,s:CFG.shop,...(withAi&&CFG.ai?{a:CFG.ai}:{})}))));
 const readLink=t=>{const j=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));return{url:j.u,key:j.k,shop:j.s,ai:j.a}};
+{const _r=render;render=function(){_r.apply(this,arguments);try{navAfter()}catch(_){}}}
 function autoSetup(){const h=location.hash||'';if(!h.startsWith('#setup='))return;const code=decodeURIComponent(h.slice(7));try{history.replaceState(null,'',location.pathname+location.search)}catch(_){location.hash=''}
   let c;try{c=readLink(code)}catch(_){toast('رابط الربط مش صحيح','#b91c1c');return}
   if(dbOn()&&CFG.shop===c.shop&&CFG.url===c.url){toast('✅ الجهاز مربوط من قبل');return}
@@ -713,7 +714,21 @@ function pickImage(cb){const inp=document.createElement('input');inp.type='file'
 
 // ================== نوافذ ==================
 function modal(html,center){const m=document.createElement('div');m.className='modal'+(center?' center':'');m.innerHTML=`<div class="sheet"><button class="mx" aria-label="إغلاق">✕</button>${html}</div>`;m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.mx'))m.remove()});$('#modals').appendChild(m);try{history.pushState({m:1},'')}catch(_){}return m}
-window.addEventListener('popstate',()=>{const ms=document.querySelectorAll('#modals .modal');if(ms.length)ms[ms.length-1].remove();else if(S.owner&&S.ycar){S.ycar=null;render()}else if(SED){SED=false;renderSed()}});
+// ===== الرجوع (زر الجوال + زر فوق) =====
+let NAVK='',NAVPOP=false;
+const navSt=()=>({t:S.tab,y:S.ycar||null,p:(typeof W!=='undefined'&&W.part)||null,v:S.view||'store',g:O.page||'dash',c:O.car||null});
+const navRoot=()=>S.view!=='panel'&&S.tab==='home'&&!S.ycar&&!(typeof W!=='undefined'&&W.part);
+function navAfter(){const bb=document.getElementById('backBtn');if(bb)bb.style.visibility=S.owner&&!navRoot()?'visible':'hidden';
+  if(!S.owner){NAVK='';return}const st=navSt(),k=JSON.stringify(st);if(k===NAVK)return;
+  try{if(NAVPOP||!NAVK)history.replaceState({nav:st},'');else history.pushState({nav:st},'')}catch(_){}NAVPOP=false;NAVK=k}
+function navBack(){if(SED){SED=false;renderSed();return}const ms=document.querySelectorAll('#modals .modal');if(ms.length){ms[ms.length-1].remove();return}
+  if(navRoot())return;history.back()}
+window.addEventListener('popstate',e=>{const ms=document.querySelectorAll('#modals .modal');if(ms.length){ms[ms.length-1].remove();return}
+  if(SED){SED=false;renderSed()}
+  const st=e.state&&e.state.nav;
+  if(!st){if(e.state&&e.state.m){history.back();return}
+    if(S.owner&&!navRoot()){S.view='store';S.tab='home';S.ycar=null;if(typeof W!=='undefined')W.part=null;NAVPOP=true;render()}return}
+  if(!S.owner)return;S.tab=st.t;S.ycar=st.y;if(typeof W!=='undefined')W.part=st.p;S.view=st.v;O.page=st.g;O.car=st.c;OPENP=null;NAVPOP=true;render();window.scrollTo(0,0)});
 const closeAll=()=>$('#modals').innerHTML='';
 
 // ================== الواجهة ==================
@@ -1460,7 +1475,7 @@ function renderOwner(){
     <div class="qbtns">${isStaff()?`<div class="pill b" style="flex:1;text-align:center;padding:9px">👤 ${esc(S.who)} • موظف</div>`:'<button class="ob blue" data-o="addCar">+ سيارة</button>'}<button class="ob green" data-o="nav" data-id="pos">+ بيع قطعة</button></div>
     <div class="snav"><button data-o="storeview" style="background:#2563eb22"><span>🏪</span>واجهة المتجر</button>${OWN_NAV.filter(([k])=>(!isStaff()||STAFF_PAGES.includes(k))&&!(SM()&&SM_HIDE.includes(k))).map(([k,i,l])=>`<button class="${O.page===k||(k==='cars'&&O.page==='car')?'on':''}" data-o="nav" data-id="${k}"><span>${i}</span>${l}${cnt[k]?`<span class="cnt ${k==='debts'?'r':''}">${cnt[k]}</span>`:''}</button>`).join('')}</div>
     <div class="sfoot"><button class="ob" data-o="theme">${S.theme==='light'?'🌙 الوضع الليلي':'☀️ الوضع النهاري'}</button><button class="ob" data-o="logout" title="خروج">🚪</button></div></aside>
-  <div class="omain"><div class="otop"><button class="ob hamb" data-o="drawer">☰</button><button class="ob" data-o="storeview" title="واجهة المتجر">🏪</button>
+  <div class="omain"><div class="otop"><button class="ob" onclick="navBack()" aria-label="رجوع" style="font-size:18px">→</button><button class="ob hamb" data-o="drawer">☰</button><button class="ob" data-o="storeview" title="واجهة المتجر">🏪</button>
     ${syncChip()}<div class="gs"><input id="gq" placeholder="🔍 ابحث عن سيارة أو قطعة أو زبون..." autocomplete="off"><div id="gres"></div></div>
     ${isStaff()?'':'<button class="ob blue" data-o="addCar">+ <span class="tb-txt">سيارة</span>🚗</button>'}<button class="ob green" data-o="nav" data-id="pos">🧾 <span class="tb-txt">بيع</span>${posC().items.length?` (${posC().items.length})`:''}</button></div>
     <div class="ocontent">${pages[O.page]()}</div></div>${O.drawer?'<div class="scrim" data-o="drawer"></div>':''}`;
