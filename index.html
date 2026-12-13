@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -371,9 +371,21 @@ body.se nav button.act{color:#f97316}body.se nav button.act .i{background:#f9731
 .wbtns{display:flex;gap:8px}.wb{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.wb.pri{background:#f97316;border-color:#f97316;color:#fff}.wb.full{width:100%;display:block;margin:6px 0 14px}
 .wfab{position:fixed;bottom:84px;inset-inline-start:16px;background:#f97316;color:#fff;border:0;border-radius:16px;padding:14px 20px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 8px 20px #f9731666;z-index:25;cursor:pointer}
 body.se #main{padding-bottom:150px}
+
+/* ===== داخل تطبيق الأندرويد: مسافة لشريط الحالة وأزرار الجوال ===== */
+body.cap{--sat:max(env(safe-area-inset-top,0px),36px);--sab:max(env(safe-area-inset-bottom,0px),48px)}
+body.cap header{padding-top:calc(10px + var(--sat))!important}
+body.cap .otop{padding-top:calc(10px + var(--sat))}
+body.cap nav{padding-bottom:var(--sab)!important}
+body.cap.se nav{height:calc(66px + var(--sab))}
+body.cap #main{padding-bottom:calc(150px + var(--sab))}
+body.cap .wfab{bottom:calc(84px + var(--sab))}
+body.cap .modal .sheet{padding-bottom:calc(16px + var(--sab))}
+body.cap #sed .dr{padding-top:var(--sat);padding-bottom:var(--sab)}
+body.cap.locked{padding-top:var(--sat)}
 </style>
 </head>
-<body>
+<body><script>if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.body.classList.add('cap')</script>
 <header>
   <button class="hbtn se-only" id="backBtn" aria-label="رجوع" onclick="navBack()" style="visibility:hidden;font-size:24px">→</button><button class="hbtn se-only" id="menuBtn" aria-label="القائمة">☰</button><div class="se-only se-title" id="seTitle">مركز الامتياز</div>
   <div class="brand"><div class="ar">مركز الامتياز</div><div class="en">AL-IMTIYAZ CENTER</div></div>
