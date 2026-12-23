@@ -920,6 +920,10 @@ function movePart(p){const m=modal(`<h3>🔁 تحويل: ${esc(p.name)}</h3><div
     let t=p;if(q<p.qty){t=JSON.parse(JSON.stringify(p));t.id=nid('PRT');t.qty=q;t.iqty=q;p.qty-=q;S.inv.unshift(t)}
     if(c){t.carId=c.id;t.car=c.title;t.make=c.make;t.model=c.model;t.makeEn=(MAKES[c.make]||[''])[0]}else{delete t.carId;t.car=''}
     if(sh)t.shelf=sh;m.remove();OPENP=null;render();toast('✅ تم التحويل لـ '+(c?c.title:'المخزن'))}}
+document.addEventListener('click',e=>{const c=e.target.closest('#syncSt');if(!c||!dbOn())return;e.stopPropagation();
+  const m=modal(`<h3>☁️ حالة قاعدة البيانات</h3><p>${SYNC_ST==='ok'?'🟢 متصل ومتزامن':SYNC_ST==='err'?'🔴 ما قدرش يتصل':'🔄 يتصل…'}</p>${SYNC_ERR?`<div class="card" style="direction:ltr;text-align:left;font-size:12px;word-break:break-all">${esc(SYNC_ERR)}</div>`:''}${/fetch|network|load failed/i.test(SYNC_ERR)?'<p class="wo">السيرفر ما يردّش: يا النت مقطوع، يا مشروع Supabase موقّف (المجاني يتوقف لو ما تستعملهوش أسبوع) — ادخل supabase.com واضغط Restore.</p>':/401|403|JWT|apikey|Invalid API/i.test(SYNC_ERR)?'<p class="wo">المفتاح (anon key) غلط أو مش متاع نفس المشروع.</p>':/404|relation|does not exist/i.test(SYNC_ERR)?'<p class="wo">جدول records مش موجود — لازم يتشغّل كود SQL في المشروع.</p>':''}
+  <div class="mute" style="font-size:12.5px">الرابط: <span class="ltr">${esc(CFG.url||'')}</span><br>رمز المحل: <b class="ltr">${esc(CFG.shop||'')}</b><br>بانتظار الرفع: ${syncPending().length}</div><br><button class="btn full" id="rt">🔄 حاول مرة تانية</button>`);
+  m.querySelector('#rt').onclick=()=>{m.remove();syncNow()}},true);
 let PROFIT_OK=false;
 function rProfit(){if(!isStaff()&&!PROFIT_OK)return `<div class="card" style="text-align:center;max-width:340px;margin:30px auto"><div style="font-size:38px">🔒</div><h2>أرباحي ومبيعاتي</h2><p class="mute">اكتب رمز المالك باش تشوفها</p>
   <input id="prpin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:22px;letter-spacing:6px" autocomplete="off"><div class="err" id="prerr"></div><br><button class="btn full" id="prgo">فتح</button></div>`;const per=S.pper||'month',now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
