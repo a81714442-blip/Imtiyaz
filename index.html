@@ -545,7 +545,21 @@ inv:[{id:'PRT-101',oem:'37300-3C510',name:'دينامو',en:'Alternator',cat:'ك
 parts:JSON.parse(JSON.stringify(PARTS)),partsVer:2,bMake:'',bModel:'',mimg:{},services:JSON.parse(JSON.stringify(DEFAULT_SERVICES)),reqs:[],orders:[],user:null,sec:'quick',cars:[],sales:[],exp:[{t:'مواد زواق ومعجون للصالة',a:180},{t:'نقل سيارة مستعملة بالونش',a:120}],debts:{},jobs:[],
 chat:[{bot:1,t:'مرحبتين! 👋 شن نوع سيارتك؟'}]};
 const KEY='imtiyaz_demo_v8';
-function save(){syncSoon();try{localStorage.setItem(KEY,JSON.stringify({S,CATALOG,idc}))}catch(e){if(String(e).includes('uota'))toast('الذاكرة امتلأت — الصور كثيرة على نسخة التجربة','#b91c1c')}}
+const IDB={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('imtiyaz',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{IDB.db=q.result;r(IDB.db)};q.onerror=()=>r(null)}catch(_){r(null)}})},
+  async put(k,v){const db=IDB.db||await IDB.open();if(!db)return false;return new Promise(r=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(_){r(false)}})},
+  async get(k){const db=IDB.db||await IDB.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(_){r(null)}})}};
+let IDB_T=null,IDB_OK=true,LS_WARN=false;
+const stripImgs=(k,v)=>(k==='img'||k==='pics'||k==='mimg')&&v?undefined:v;
+function save(){syncSoon();const t=Date.now(),full=JSON.stringify({S,CATALOG,idc,t});
+  clearTimeout(IDB_T);IDB_T=setTimeout(()=>IDB.put(KEY,full).then(ok=>{IDB_OK=ok}),250);
+  try{localStorage.setItem(KEY,full)}catch(e){
+    try{localStorage.setItem(KEY,JSON.stringify({S,CATALOG,idc,t,stripped:true},stripImgs))}catch(_){try{localStorage.removeItem(KEY)}catch(__){}}
+    if(!IDB_OK&&!LS_WARN){LS_WARN=true;toast('ذاكرة الجوال للتطبيق ممتلئة — امسح صور ما تحتاجهاش','#b91c1c')}}}
+async function idbRestore(){let d=await IDB.get(KEY);if(!d)return;try{d=JSON.parse(d)}catch(_){return}let ls={};try{ls=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){}
+  if((d.t||0)>(ls.t||0)||ls.stripped||!ls.S){const keep={owner:S.owner,role:S.role,who:S.who,ws:S.ws,tab:S.tab,view:S.view,ycar:S.ycar};
+    if((d.t||0)>=(ls.t||0)){S=Object.assign(S,d.S,keep);CATALOG=d.CATALOG||CATALOG;idc=Math.max(idc,d.idc||0)}
+    else{const mp=new Map();[...(d.S.cars||[]),...(d.S.inv||[])].forEach(o=>mp.set(o.id,o));[...S.cars,...S.inv].forEach(o=>{const x=mp.get(o.id);if(x){if(x.img&&!o.img)o.img=x.img;if(x.pics&&!o.pics)o.pics=x.pics}});if(d.S.mimg&&!S.mimg)S.mimg=d.S.mimg}
+    render()}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=Object.assign(S,d.S);CATALOG=d.CATALOG||CATALOG;idc=d.idc||idc;S.owner=false;S.role='';S.ws=false;S.tab='home';S.cart=S.cart||[];if((S.partsVer||0)<2){S.parts=JSON.parse(JSON.stringify(PARTS));S.partsVer=2}(S.parts||[]).forEach(p=>{if(/\(/.test(p.n)){const r=stripParen(p.n);p.n=r.n;p.kw=[p.kw,r.kw].filter(Boolean).join(' ')}});(S.inv||[]).forEach(p=>{if(/\(/.test(p.name)){const r=stripParen(p.name);p.name=r.n;p.kw=[p.kw,r.kw].filter(Boolean).join(' ')}});CATALOG.forEach(c=>{const o={};Object.entries(c.oem||{}).forEach(([k,v])=>o[stripParen(k).n]=v);c.oem=o});const RENM={"كامبيو أوتوماتيك (فيتاس)": "كمبيو أوتوماتيك (فيتاس)", "كمبيوتر الكامبيو": "كمبيوتر الكمبيو", "مارشه (عصا الكامبيو)": "مارشه (عصا الكمبيو)", "كاتينة (طقم)": "كتينة (طقم)", "مساعدات قدام (جوز)": "مزطوريات قدام (مساعدات)", "مساعدات ورا (جوز)": "مزطوريات ورا (مساعدات)", "ماستر فرينو (طرمبة فرامل)": "بومبة فرينو (ماستر)", "صدام قدام": "بروانتي قدام (صدام)", "صدام ورا": "بروانتي ورا (صدام)", "شبك (جريل)": "مسكرينة (شبك)", "سير مكينة": "شينقة مكينة (سير)"};(S.parts||[]).forEach(p=>{if(RENM[p.n])p.n=RENM[p.n]});(S.inv||[]).forEach(p=>{Object.keys(RENM).forEach(o=>{if(p.name===o||p.name.startsWith(o+' '))p.name=p.name.replace(o,RENM[o])})});S.exp.forEach(e=>{e.date=e.date||Date.now()})}}catch(e){}}
 
 // =====================================================================
@@ -554,7 +568,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
 // الجهاز يشتغل حتى بدون نت، والتعديلات تنرفع أول ما يرجع الاتصال
 // =====================================================================
 const SYNC_LISTS={cars:'id',inv:'id',sales:'id',exp:'id',orders:'id',emps:'id',shifts:'open',jobs:'id'};
-const SYNC_CFG=['pin','services','parts','partsVer','partsKeep','invRen2','debts','shift','seeded'];
+const SYNC_CFG=['pin','services','parts','partsVer','partsKeep','invRen2','priceFix1','debts','shift','seeded'];
 let SNAP=(()=>{try{return JSON.parse(localStorage.getItem('imtiyaz_snap')||'{}')}catch(_){return{}}})();
 let LAST=(()=>{try{return localStorage.getItem('imtiyaz_last')||''}catch(_){return''}})();
 let SYNC_BUSY=false,SYNC_T=null,SYNC_ST='off',SYNC_ERR='';
@@ -638,6 +652,9 @@ const readLink=t=>{let x=String(t).trim();const i=x.indexOf('#setup=');if(i>=0)x
 {const _r=render;render=function(){try{partsMig()}catch(_){}_r.apply(this,arguments);try{navAfter()}catch(_){}}}
 function partsMig(){let ch=false;if(S.parts&&S.parts.length&&!S.partsKeep&&!S.parts.some(p=>p.n==='ديلمو')){S.parts=JSON.parse(JSON.stringify(PARTS));S.partsVer=2;ch=true}
   if(S.inv){const RN={"دينامو": "ديلمو", "سلف": "مطرينو", "كمبراسوري مكيف": "كنبرصوربي", "ريداتوري": "رداتوري ميا", "كوندنسر": "رادتوري مكيف", "شمعة قدام يمين": "فنار ايمين", "شمعة قدام يسار": "فنار ايصار", "شمعة ورا يمين": "اسطب ايمين", "شمعة ورا يسار": "اسطب ايصار", "بروانتي قدام": "صدام امامي", "بروانتي ورا": "صدام خلفي", "مسكرينة": "مسكيرنه", "كوفني قدام": "كوفني امامي", "رفرف قدام يمين": "رفرف ايمين", "رفرف قدام يسار": "رفرف ايصار", "موتور كامل": "محرك سيارة", "كمبيو أوتوماتيك": "كنبيو سياره", "بومبة فرينو": "بومه افرينو", "وحدة ABS": "مجمع ABS", "كراسي داخلية": "كراسي اماميه", "عدادات": "عداد", "بخاخات": "رشاشات", "مزطوريات قدام": "مزاطوري امامي ايمين", "مزطوريات ورا": "مزاطوريات خلفيه", "مقصات قدام": "درعان ميزان اماميه", "باب قدام يسار": "باب سواق", "باب قدام يمين": "باب جنب سواق", "تجاليد أبواب": "غلاف باب", "علبة فيوزات": "قاعده افيوزات اماميه", "سلك فرينو مانو": "خيط افرينو مان", "ديسكات فرينو قدام": "ديسكو", "طرمبة ماء": "طوبوات ميا رداتوري", "موتور هوا داخلي": "طوبوات دفايه", "ضفيرة أسلاك موتور": "بيانتو سياره كامل", "طبلون كامل": "كراشيره داخليه"};S.inv.forEach(p=>{const nn=RN[p.name];if(nn){const t=PARTS.find(x=>x.n===nn);p.kw=[p.kw,p.name].filter(Boolean).join(' ');p.name=nn;if(t&&t.cat)p.cat=t.cat;ch=true}})}
+  // ترجيع الـ 25% (معامل الموديل القديم) من أسعار قطع السيارات المسجلة قبل التصليح — مرة وحدة
+  if(!S.priceFix1&&S.inv&&S.cars){S.cars.forEach(c=>{const cat=CATALOG.find(x=>x.make===c.make&&norm(x.model)===norm(c.model));const f=cat&&cat.f;if(!f||f===1)return;
+      S.inv.forEach(p=>{if(p.carId===c.id&&p.qty>0&&!(p.date&&p.date>=1798092000000)){p.price=Math.max(5,Math.round(p.price/f/5)*5);if(p.whole)p.whole=Math.max(5,Math.round(p.whole/f/5)*5)}})});S.priceFix1=true;ch=true}
   // أي اسم جديد تزيده بنفسك لقطعة يتسجل في قائمة الأسماء وحده
   const CUT=1798020000000,NM=new Set((S.parts||[]).map(x=>x.n));
   (S.inv||[]).forEach(p=>{if(p.date&&p.date>=CUT&&p.name&&!NM.has(p.name)){S.parts.push({n:p.name,en:p.en||'',cat:p.cat||'أخرى',p:p.price||0});NM.add(p.name);ch=true}});
@@ -1159,7 +1176,7 @@ function rYard(){
 }
 function dismantle(cid){
   const car=CATALOG.find(c=>c.id===cid);const r=S.vin&&S.vin.ok?S.vin:null;
-  const pr=p=>Math.round(p.p*car.f/5)*5;
+  const pr=p=>p.p;
   const m=modal(`<h3>تفكيك ${esc(car.make)} ${esc(car.model)}</h3><div class="mute">${PL().length} قطعة في خط الغيار — شيل العلامة عن التالف أو المش موجود</div>
   <div class="row"><div class="grow"><label class="f">سعر شراء السيارة (د.ل)</label><input id="pp" type="number" inputmode="decimal"></div><div class="grow"><label class="f">مصاريف (ونش، تفكيك...)</label><input id="xx" type="number" inputmode="decimal"></div></div>
   <div class="row"><div class="grow"><label class="f">اللون</label><input id="cl"></div><div class="grow"><label class="f">العداد (كم)</label><input id="km" type="number"></div></div>
@@ -1819,7 +1836,7 @@ function oSet(){return `<div class="ohd"><div><h1>الإعدادات والنس�
    <button class="ob" data-o="seed">🧪 تعبئة بيانات تجريبية</button> <button class="ob red" data-o="wipe">🗑 مسح كل البيانات</button></div></div>`}
 
 // ---------- نماذج السيارات والقطع ----------
-function createCar(o){const cat=CATALOG.find(c=>c.make===o.make&&norm(c.model)===norm(o.model));const f=+o.factor||(cat?cat.f:1),oem=cat?cat.oem:{};
+function createCar(o){const cat=CATALOG.find(c=>c.make===o.make&&norm(c.model)===norm(o.model));const f=+o.factor||1,oem=cat?cat.oem:{};
   if(!cat&&o.make&&o.model)CATALOG.push({id:nid('C'),make:o.make,makeEn:(MAKES[o.make]||[''])[0],model:o.model,from:+o.year||2010,to:+o.year||2010,engine:'',f:1,oem:{}});
   const c={id:nid('CAR'),make:o.make,model:o.model,year:o.year||'',title:`${o.make} ${o.model} ${o.year||''}`.trim(),vin:o.vin||'',color:o.color||'',km:o.km||'',loc:o.loc||'',src:o.src||'',buy:+o.buy||0,date:o.date||Date.now(),status:'متوفرة',img:o.img,doc:o.doc};
   S.cars.unshift(c);if(o.img&&!S.mimg[c.make+'|'+c.model])S.mimg[c.make+'|'+c.model]=o.img;
@@ -2151,7 +2168,7 @@ $('#thBtn').onclick=()=>{S.ctheme=S.ctheme==='light'?'dark':'light';render()};
 $('#langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';render()};
 $('#wsBtn').onclick=()=>{S.ws=!S.ws;render()};
 $('#lockBtn').onclick=lock;
-load();useRemoteAI();render();if(dbOn())syncNow();
+load();useRemoteAI();render();idbRestore();if(dbOn())syncNow();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}setTimeout(autoSetup,300);addEventListener('hashchange',autoSetup);
 (()=>{const sp=$('#splash');if(CFG.internal!==false){sp.remove();return}const hide=()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),400)};
   if(S.user){$('#spUser').innerHTML=`<button class="sbtn s1" id="spCont">متابعة كـ ${esc(S.user.name)} ←</button>`;$('#spLogin').className='sbtn s2';$('#spLogin').textContent='📱 دخول برقم آخر';$('#spCont').onclick=hide}
