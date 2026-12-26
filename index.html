@@ -550,9 +550,12 @@ const IDB={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('imt
   async get(k){const db=IDB.db||await IDB.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(_){r(null)}})}};
 let IDB_T=null,IDB_OK=true,LS_WARN=false;
 const stripImgs=(k,v)=>(k==='img'||k==='pics'||k==='mimg')&&v?undefined:v;
-function save(){syncSoon();const t=Date.now(),full=JSON.stringify({S,CATALOG,idc,t});
+let SV_T=null,LS_FULL_FAIL=false;
+function save(){syncSoon();clearTimeout(SV_T);SV_T=setTimeout(saveNow,300)}
+addEventListener('pagehide',()=>{if(SV_T){clearTimeout(SV_T);saveNow()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&SV_T){clearTimeout(SV_T);saveNow()}});
+function saveNow(){SV_T=null;const t=Date.now(),full=JSON.stringify({S,CATALOG,idc,t});
   clearTimeout(IDB_T);IDB_T=setTimeout(()=>IDB.put(KEY,full).then(ok=>{IDB_OK=ok}),250);
-  try{localStorage.setItem(KEY,full)}catch(e){
+  try{if(LS_FULL_FAIL)throw 0;localStorage.setItem(KEY,full)}catch(e){LS_FULL_FAIL=true;
     try{localStorage.setItem(KEY,JSON.stringify({S,CATALOG,idc,t,stripped:true},stripImgs))}catch(_){try{localStorage.removeItem(KEY)}catch(__){}}
     if(!IDB_OK&&!LS_WARN){LS_WARN=true;toast('ذاكرة الجوال للتطبيق ممتلئة — امسح صور ما تحتاجهاش','#b91c1c')}}}
 async function idbRestore(){let d=await IDB.get(KEY);if(!d)return;try{d=JSON.parse(d)}catch(_){return}let ls={};try{ls=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){}
@@ -746,8 +749,17 @@ function searchSmart(q,src='الكل'){let r=search(q,src);if(r.length)return r;
 const STOPQ=q=>q;
 
 // ================== الصور (تصغير قبل الحفظ) ==================
-function pickImage(cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const M=520,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=rd.result};rd.readAsDataURL(f)};inp.click()}
+let PICK_BUSY=false;
+function pickImage(cb){if(PICK_BUSY)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(inp);
+  const done=()=>{PICK_BUSY=false;setTimeout(()=>inp.remove(),1000)};
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f){done();return}PICK_BUSY=true;toast('⏳ جاري تجهيز الصورة…');
+    try{const M=640;let w,h,src,url=null;
+      if(window.createImageBitmap){try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){src=null}}
+      if(!src){url=URL.createObjectURL(f);src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url})}
+      w=src.width;h=src.height;const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();if(url)URL.revokeObjectURL(url);
+      const d=c.toDataURL('image/jpeg',.7);c.width=c.height=0;done();cb(d)}catch(e){done();toast('ما قدرش يقرا الصورة — جرّب صورة تانية','#b91c1c')}};
+  inp.addEventListener('cancel',done);inp.click()}
 
 // ================== نوافذ ==================
 function modal(html,center){const m=document.createElement('div');m.className='modal'+(center?' center':'');m.innerHTML=`<div class="sheet"><button class="mx" aria-label="إغلاق">✕</button>${html}</div>`;m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.mx'))m.remove()});$('#modals').appendChild(m);try{history.pushState({m:1},'')}catch(_){}return m}
