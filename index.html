@@ -571,7 +571,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
 // الجهاز يشتغل حتى بدون نت، والتعديلات تنرفع أول ما يرجع الاتصال
 // =====================================================================
 const SYNC_LISTS={cars:'id',inv:'id',sales:'id',exp:'id',orders:'id',emps:'id',shifts:'open',jobs:'id'};
-const SYNC_CFG=['pin','services','parts','partsVer','partsKeep','invRen2','priceFix1','extraMark1','debts','shift','seeded'];
+const SYNC_CFG=['pin','services','parts','partsVer','partsKeep','invRen2','priceFix1','extraMark1','extraFix1','debts','shift','seeded'];
 let SNAP=(()=>{try{return JSON.parse(localStorage.getItem('imtiyaz_snap')||'{}')}catch(_){return{}}})();
 let LAST=(()=>{try{return localStorage.getItem('imtiyaz_last')||''}catch(_){return''}})();
 let SYNC_BUSY=false,SYNC_T=null,SYNC_ST='off',SYNC_ERR='';
@@ -660,6 +660,10 @@ function partsMig(){let ch=false;if(S.parts&&S.parts.length&&!S.partsKeep&&!S.pa
       S.inv.forEach(p=>{if(p.carId===c.id&&p.qty>0&&!(p.date&&p.date>=1798092000000)){p.price=Math.max(5,Math.round(p.price/f/5)*5);if(p.whole)p.whole=Math.max(5,Math.round(p.whole/f/5)*5)}})});S.priceFix1=true;ch=true}
   // الأسماء اللي اتعلمها من المخزن ما تنزلش في السيارات — مرة وحدة للقديمة
   if(!S.extraMark1&&S.parts){const PN=new Set(PARTS.map(x=>x.n));S.parts.forEach(x=>{if(!PN.has(x.n))x.extra=true});S.extraMark1=true;ch=true}
+  // مرة وحدة (طلب المالك): قطع أسماء المخزن اللي انضافت للسيارات وحدها تنشال من السيارات، ولو الاسم مش موجود في المخزن تتحول له نسخة وحدة
+  if(!S.extraFix1&&S.inv&&S.parts){const EX=new Set(S.parts.filter(x=>x.extra).map(x=>x.n));if(EX.size){const inWh=new Set(S.inv.filter(p=>!p.carId&&p.qty>0).map(p=>p.name)),rm=new Set();
+      S.inv.forEach(p=>{if(p.carId&&p.qty>0&&EX.has(p.name)&&/^مستعمل أصلي مفكوك من/.test(p.desc||'')){if(!inWh.has(p.name)){delete p.carId;p.car='';inWh.add(p.name)}else rm.add(p.id)}});
+      if(rm.size)S.inv=S.inv.filter(p=>!rm.has(p.id))}S.extraFix1=true;ch=true}
   // أي اسم جديد تزيده بنفسك لقطعة يتسجل في قائمة الأسماء وحده
   const CUT=1798020000000,NM=new Set((S.parts||[]).map(x=>x.n));
   (S.inv||[]).forEach(p=>{if(p.date&&p.date>=CUT&&p.name&&!NM.has(p.name)){S.parts.push({n:p.name,en:p.en||'',cat:p.cat||'أخرى',p:p.price||0,extra:true});NM.add(p.name);ch=true}});
