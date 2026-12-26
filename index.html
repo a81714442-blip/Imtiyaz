@@ -934,6 +934,13 @@ document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')||e.target.
   if(k==='out'){S.owner=false;S.role='';S.who='';S.ws=false;S.view='store';render();return}if(k==='pin'){renderSed();changePin();return}renderSed()},true);
 function changePin(){const k=modal(`<h3>🔑 رمز سري جديد</h3><input id="p" type="password" inputmode="numeric" maxlength="8"><div class="err" id="e"></div><br><button class="btn full" id="ok">حفظ</button>`,true);
   k.querySelector('#ok').onclick=()=>{const v=k.querySelector('#p').value;if(v.length<4){k.querySelector('#e').textContent='4 أرقام على الأقل';return}S.pin=v;save();k.remove();toast('تم تغيير الرمز')}}
+function quickPrice(p){const m=modal(`<h3>💲 سعر: ${esc(p.name)}</h3>
+  <label class="f">سعر القطاعي (د.ل)</label><input id="pr" type="number" inputmode="decimal" value="${p.price||''}" style="font-size:22px;font-weight:800">
+  <label class="f">سعر الجملة (د.ل)</label><input id="wh" type="number" inputmode="decimal" value="${p.whole||''}">
+  <label class="f">سعر الشراء — لك فقط (د.ل)</label><input id="co" type="number" inputmode="decimal" value="${p.cost||''}">
+  <div class="err" id="e"></div><br><button class="btn full" id="ok">💾 حفظ السعر</button>`);const q=i=>m.querySelector(i);
+  q('#pr').focus();q('#pr').select();q('#pr').oninput=()=>{if(!q('#wh').dataset.t)q('#wh').value=Math.round((+q('#pr').value||0)*.85)};q('#wh').oninput=()=>q('#wh').dataset.t=1;
+  q('#ok').onclick=()=>{const v=+q('#pr').value;if(!(v>0)){q('#e').textContent='اكتب سعر صحيح';return}p.price=v;p.whole=+q('#wh').value||Math.round(v*.85);p.cost=+q('#co').value||0;m.remove();render();toast('✅ تم تغيير السعر')}}
 function movePart(p){const m=modal(`<h3>🔁 تحويل: ${esc(p.name)}</h3><div class="mute">الآن: ${p.carId?'🚗 '+esc(p.car):'📦 المخزن (بدون سيارة)'} • ${esc(p.shelf||'—')}</div>
   <label class="f">حوّلها لـ</label><select id="to"><option value="">📦 المخزن (بدون سيارة)</option>${S.cars.map(c=>`<option value="${c.id}" ${c.id===p.carId?'selected':''}>🚗 ${esc(c.title)}</option>`).join('')}</select>
   <label class="f">المكان / الرف</label><input id="sh" value="${esc(p.shelf||'')}" placeholder="رف A-3">
@@ -981,10 +988,10 @@ const wPL=v=>`<b class="${v>=0?'wg':'wr'}">${v<0?'-':''}${num(Math.abs(v))}</b>`
 const wPill=p=>{const st=pStatus(p);return `<span class="wpill ${st}">${PST[st][0]}</span>`};
 function wRow(p,showCar){const own=S.owner&&!isStaff(),op=OPENP===p.id,im=wPics(p)[0];
   return `<div class="wrow ${op?'open':''}" data-wp="${p.id}">${showCar?(im?`<img class="wth" src="${im}">`:`<div class="wth">${CATICON[p.cat]||'📦'}</div>`):''}
-   <div class="grow"><b>${esc(p.name)}</b><small>${showCar?esc(p.car||'بدون سيارة')+' · ':''}${p.oem&&p.oem!=='بدون رقم'?'<span class="ltr">'+esc(p.oem)+'</span> · ':''}${wDays(p)} يوم · ${num(p.price)} د.ل</small></div>
+   <div class="grow"><b>${esc(p.name)}</b><small>${showCar?(p.carId?'🚗 '+esc(p.car):'📦 المخزن'+(p.car?' · تركب على '+esc(p.car):''))+' · ':''}${p.oem&&p.oem!=='بدون رقم'?'<span class="ltr">'+esc(p.oem)+'</span> · ':''}${wDays(p)} يوم · ${num(p.price)} د.ل</small></div>
    ${showCar?`<span class="wpr">${num(priceOf(p))} د.ل</span>`:wPill(p)}<span class="wch">${op?'⌃':'‹'}</span>
    ${op?`<div class="wexp"><div class="wkv"><span>المكان</span><b>${esc(p.shelf||'—')}</b><span>الحالة</span><b>${PST[pStatus(p)][0]} • ${esc(p.cond||'سليمة')}</b><span>السعر</span><b>${num(p.price)} د.ل${own?' • جملة '+num(p.whole):''}</b></div>
-    <div class="wbtns">${p.qty>0?`<button class="wb pri" data-pa="sell" data-id="${p.id}">🧾 بيع</button>`:''}${own?`<button class="wb" data-pa="edit" data-id="${p.id}">✏️</button><button class="wb" data-pa="move" data-id="${p.id}">🔁 تحويل</button>`:''}<button class="wb" data-wpage="${p.id}">📄</button></div></div>`:''}</div>`}
+    <div class="wbtns">${p.qty>0?`<button class="wb pri" data-pa="sell" data-id="${p.id}">🧾 بيع</button>`:''}${own?`<button class="wb" data-pa="edit" data-id="${p.id}">✏️</button><button class="wb" data-pa="price" data-id="${p.id}">💲 السعر</button><button class="wb" data-pa="move" data-id="${p.id}">🔁</button>`:''}<button class="wb" data-wpage="${p.id}">📄</button></div></div>`:''}</div>`}
 function wPhotos(o,kind){const own=S.owner&&!isStaff(),ps=wPics(o);
   return `<div class="wcard"><div class="wct"><span class="wo">🖼️ الصور (${ps.length}/10)</span>${own&&ps.length<10?`<button class="wlink" data-wph="${kind}:${o.id}">📷 إضافة</button>`:''}</div>
   ${ps.length?`<div class="wthumbs">${ps.map((u,i)=>`<div><img src="${u}" data-wzoom="${i}">${own?`<button data-wphdel="${kind}:${o.id}:${i}">✕</button>`:''}</div>`).join('')}</div>`:`<div class="mute" style="font-size:13px">ما فيش صور${own?' — اضغط «إضافة»':''}</div>`}</div>`}
@@ -1121,8 +1128,8 @@ function addPart(){
   <div class="chips"><button class="chip on" data-v="جديد">جديد</button><button class="chip" data-v="مستعمل">مستعمل</button></div>
   <details style="margin-top:12px"><summary class="mute">➕ تفاصيل زيادة (اختياري)</summary>
   <label class="f">رقم القطعة الأصلي OEM</label><input id="o" class="ltr" placeholder="37300-3C510">
-  <div class="row"><div class="grow"><label class="f">الشركة</label><input id="mk" list="mkl2" value="${esc(S.bMake||'')}"><datalist id="mkl2">${Object.keys(MAKES).map(k=>`<option value="${k}">`).join('')}</datalist></div>
-  <div class="grow"><label class="f">الموديل</label><input id="mo" list="mol2" value="${esc(S.bModel&&S.bModel!=='__all'?S.bModel:'')}"><datalist id="mol2"></datalist></div></div>
+  <div class="row"><div class="grow"><div class="mute" style="font-size:12px;margin-top:8px">🚗 تركب على سيارة (اختياري — القطعة تبقى في المخزن)</div><label class="f">الشركة</label><input id="mk" list="mkl2" value=""><datalist id="mkl2">${Object.keys(MAKES).map(k=>`<option value="${k}">`).join('')}</datalist></div>
+  <div class="grow"><label class="f">الموديل</label><input id="mo" list="mol2" value=""><datalist id="mol2"></datalist></div></div>
   <label class="f">السنوات / تفاصيل السيارة</label><input id="c" placeholder="2015-2020، 2.4L">
   <label class="f">سعر الشراء للحبة (لك فقط)</label><input id="k" type="number" inputmode="decimal">
   <div class="row"><div class="grow"><label class="f">الكمية</label><input id="q" type="number" value="1"></div><div class="grow"><label class="f">المكان / الرف</label><input id="s"></div></div>
@@ -2107,7 +2114,7 @@ const prOpen=()=>{const i=$('#prpin');if(!i)return;if(i.value===S.pin){PROFIT_OK
 document.addEventListener('click',e=>{if(e.target.id==='prgo')prOpen()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;e.stopPropagation();const p=S.inv.find(x=>x.id===b.dataset.id);if(!p)return;const a=b.dataset.pa;
   if(a==='sell'){OPENP=null;checkout({title:`بيع: ${p.name} (${p.id})`,total:priceOf(p),carId:p.carId,partId:p.id,onDone:()=>{p.qty--}})}
-  else if(a==='edit')editPartO(p);else if(a==='move')movePart(p);else if(a==='photo')pickImage(d=>{p.img=d;render();toast('تم حفظ الصورة')});else partDetails(p.id)},true);
+  else if(a==='edit')editPartO(p);else if(a==='move')movePart(p);else if(a==='price')quickPrice(p);else if(a==='photo')pickImage(d=>{p.img=d;render();toast('تم حفظ الصورة')});else partDetails(p.id)},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PROFIT_OK){PROFIT_OK=false;if(S.tab==='profit')render()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='prpin'&&e.key==='Enter')prOpen()});
 document.addEventListener('click',e=>{const y=e.target.closest('[data-ycar],[data-ypadd],[data-ypdel]');if(!y)return;e.stopPropagation();
