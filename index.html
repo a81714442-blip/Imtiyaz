@@ -583,7 +583,7 @@ const dbOn=()=>!!ADB||!!(CFG.url&&CFG.key&&CFG.shop);
 const adbId=(kind,id)=>kind+'~'+btoa(unescape(encodeURIComponent(String(id)))).replace(/\//g,'_').replace(/=+$/,'');
 function saveCfg(){try{localStorage.setItem('imtiyaz_cfg',JSON.stringify(CFG))}catch(_){}}
 function saveSnap(){try{localStorage.setItem('imtiyaz_snap',JSON.stringify(SNAP));localStorage.setItem('imtiyaz_last',LAST)}catch(_){}}
-const dbH=()=>({apikey:CFG.key,Authorization:'Bearer '+CFG.key,'x-shop-key':CFG.shop,'Content-Type':'application/json'});
+const dbH=()=>({apikey:CFG.key,...(/^eyJ/.test(CFG.key||'')?{Authorization:'Bearer '+CFG.key}:{}),'x-shop-key':CFG.shop,'Content-Type':'application/json'});
 const dbU=p=>CFG.url.replace(/\/+$/,'')+'/rest/v1/'+p;
 function syncItems(){const m={};
   for(const[k,f]of Object.entries(SYNC_LISTS)){(S[k]||[]).forEach(x=>{if(!x)return;if(x[f]==null)x[f]=nid(k.toUpperCase().slice(0,3));m[k+'|'+x[f]]=x})}
@@ -645,7 +645,7 @@ function adbChoice(){const m=modal(`<h3>☁️ ربط التطبيق بحساب�
 function syncSoon(){if(!dbOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout(syncNow,1200)}
 setInterval(()=>{if(dbOn()&&document.visibilityState!=='hidden')syncNow()},8000);
 addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
-async function dbTest(c){const res=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/records?select=id&shop=eq.'+encodeURIComponent(c.shop)+'&limit=1',{headers:{apikey:c.key,Authorization:'Bearer '+c.key,'x-shop-key':c.shop}});
+async function dbTest(c){const res=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/records?select=id&shop=eq.'+encodeURIComponent(c.shop)+'&limit=1',{headers:{apikey:c.key,...(/^eyJ/.test(c.key||'')?{Authorization:'Bearer '+c.key}:{}),'x-shop-key':c.shop}});
   if(!res.ok)throw new Error(res.status===404?'الجدول records مش موجود — شغّل ملف schema.sql في Supabase':res.status+' '+(await res.text()).slice(0,100));return (await res.json()).length}
 // ربط الجهاز: إما أول جهاز (يرفع بياناته أو يبدأ نظيف) أو جهاز إضافي (ياخذ البيانات من القاعدة)
 async function dbConnect(c,mode){const has=await dbTest(c);Object.assign(CFG,{url:c.url.trim(),key:c.key.trim(),shop:c.shop.trim()});if(c.ai!==undefined)CFG.ai=c.ai;saveCfg();
