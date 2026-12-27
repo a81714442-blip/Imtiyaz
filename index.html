@@ -594,7 +594,7 @@ function syncPending(){const cur=syncItems(),out=[];
 function setSync(st,err){SYNC_ST=st;SYNC_ERR=err||'';const el=document.getElementById('syncSt');if(el)el.outerHTML=syncChip()}
 function syncChip(){if(!dbOn())return '<span id="syncSt" class="pill" title="غير مربوط بقاعدة بيانات">💾 هذا الجهاز بس</span>';if(ADB&&!ADB_READY&&SYNC_ST!=='err')return '<span id="syncSt" class="pill b">☁️ يتصل…</span>';
   const m={ok:['🟢 متزامن','g'],busy:['🔄 يحفظ…','b'],err:['🔴 بدون اتصال','r'],off:['⚪ —','']}[SYNC_ST]||['⚪','']; const n=syncPending().length;
-  return `<span id="syncSt" class="pill ${m[1]}" title="${esc(SYNC_ERR)}">${m[0]}${n&&SYNC_ST!=='busy'?` • ${n} بانتظار الرفع`:''}</span>`}
+  return `<span id="syncSt" class="pill ${m[1]}" title="${esc(SYNC_ERR)}">${m[0]}${n&&SYNC_ST!=='busy'?` • ${n} بانتظار الرفع`:''}${SYNC_ST==='err'&&SYNC_ERR?`<br><small style="font-size:10.5px;opacity:.9;direction:ltr;display:inline-block;max-width:290px;white-space:normal;word-break:break-all">${esc(SYNC_ERR.slice(0,160))}</small>`:''}</span>`}
 async function syncPush(){const rows=syncPending();if(!rows.length)return 0;
   if(ADB){if(!ADB_READY)return 0;const col=ADB.collection('records');
     for(let i=0;i<rows.length;i+=6){await Promise.all(rows.slice(i,i+6).map(async r=>{const[kind,...rest]=r.k.split('|'),id=rest.join('|'),ref=col.doc(adbId(kind,id));
