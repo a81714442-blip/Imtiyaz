@@ -606,10 +606,10 @@ async function syncPush(){const rows=syncPending();if(!rows.length)return 0;
     if(!res.ok)throw new Error('رفع: '+res.status+' '+(await res.text()).slice(0,120));
     ch.forEach(r=>{if(r.del)delete SNAP[r.k];else SNAP[r.k]=r.j});saveSnap()}
   return rows.length}
-function applyRow(r){const key=r.kind+'|'+r.id;if(!r.deleted&&SNAP[key]===JSON.stringify(r.data??null))return false;if(r.deleted&&!(key in SNAP)&&r.kind!=='cfg'&&!(S[r.kind]||[]).some(x=>x&&String(x[SYNC_LISTS[r.kind]])===r.id))return false;
+function applyRow(r){const key=r.kind+'|'+r.id;if(!r.deleted&&SNAP[key]===JSON.stringify(r.data??null))return false;if(r.deleted&&!(key in SNAP)&&r.kind!=='cfg'&&!(Array.isArray(S[r.kind])?S[r.kind]:[]).some(x=>x&&String(x[SYNC_LISTS[r.kind]])===r.id))return false;
   if(r.kind==='mimg'){S.mimg=S.mimg||{};if(r.deleted)delete S.mimg[r.id];else S.mimg[r.id]=r.data&&r.data.v;if(r.deleted)delete SNAP[key];else SNAP[key]=JSON.stringify(r.data??null);return true}
   if(r.kind==='cfg'){if(r.deleted)return false;if(r.id==='catalog')CATALOG=r.data;else S[r.id]=r.data;SNAP[key]=JSON.stringify(r.data??null);return true}
-  const f=SYNC_LISTS[r.kind];if(!f)return false;S[r.kind]=S[r.kind]||[];const L=S[r.kind],i=L.findIndex(x=>x&&String(x[f])===r.id);
+  const f=SYNC_LISTS[r.kind];if(!f)return false;if(!Array.isArray(S[r.kind]))S[r.kind]=[];const L=S[r.kind],i=L.findIndex(x=>x&&String(x[f])===r.id);
   if(r.deleted){if(i>=0)L.splice(i,1);delete SNAP[key];return true}
   if(i>=0)L[i]=r.data;else{L.unshift(r.data);if(r.kind==='sales'||r.kind==='cars'||r.kind==='orders')L.sort((a,b)=>(b.date||0)-(a.date||0))}
   SNAP[key]=JSON.stringify(r.data??null);return true}
