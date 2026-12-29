@@ -1886,13 +1886,17 @@ function carMissing(c){const have=new Set(cParts(c.id).map(p=>p.name));return PL
 function fillCar(c){const cat=CATALOG.find(x=>x.make===c.make&&norm(x.model)===norm(c.model)),oem=cat?cat.oem||{}:{};let n=0;
   carMissing(c).forEach(t=>{const price=t.p;S.inv.unshift({id:nid('PRT'),oem:oem[t.n]||'بدون رقم',name:t.n,kw:t.kw||'',en:t.en||'',cat:t.cat,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price,whole:Math.round(price*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:Date.now()});n++});return n}
 function priceCar(c){const L=new Map(PL().map(t=>[t.n,t.p]));let n=0;cParts(c.id).forEach(p=>{const v=L.get(p.name);if(p.qty>0&&v>0&&p.price!==v){p.price=v;p.whole=Math.round(v*.85);n++}});return n}
+function carStray(c){const N=new Set(PLC().map(t=>t.n));return cParts(c.id).filter(p=>p.qty>0&&!N.has(p.name))}
 function fixCarsModal(only){const cs=only?[only]:S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل');const miss=cs.reduce((t,c)=>t+carMissing(c).length,0);
   const L=new Map(PL().map(t=>[t.n,t.p]));const pd=cs.reduce((t,c)=>t+cParts(c.id).filter(p=>p.qty>0&&L.get(p.name)>0&&p.price!==L.get(p.name)).length,0);
   const m=modal(`<h3>🛠 تصليح ${only?esc(only.title):'السيارات'}</h3><p class="mute">${cs.length} سيارة • القائمة فيها ${PLC().length} قطعة</p>
    <label class="chk"><input type="checkbox" id="a1" ${miss?'checked':''} ${miss?'':'disabled'}><div class="grow"><b>➕ كمّل القطع الناقصة</b><div class="mute">${miss} قطعة ناقصة من القائمة — تنزل بأسعار القائمة. (لو فيه قطعة شلتها لأنها تالفة، ترجع — شيلها بعدها)</div></div></label>
    <label class="chk"><input type="checkbox" id="a2" ${pd?'':'disabled'}><div class="grow"><b>💲 رجّع الأسعار لأسعار القائمة</b><div class="mute">${pd} قطعة متوفرة سعرها مختلف عن القائمة. المباعة ما تتمسّش. (الأسعار اللي بدّلتها بيدك ترجع للقائمة)</div></div></label>
+   ${(()=>{const st=cs.reduce((t,c)=>t.concat(carStray(c)),[]),nm=[...new Set(st.map(p=>p.name))];return `<label class="chk"><input type="checkbox" id="a3" ${st.length?'':'disabled'}><div class="grow"><b>🗑 شيل القطع اللي أسماءها مش في القائمة</b><div class="mute">${st.length} قطعة متوفرة${nm.length?': '+nm.slice(0,12).map(esc).join('، ')+(nm.length>12?'…':''):''}. المباعة ما تتمسّش. ما ترجعش بعد الحذف.</div></div></label>`})()}
    <br><button class="btn full" id="ok">🛠 تصليح</button>`);
-  m.querySelector('#ok').onclick=()=>{const a1=m.querySelector('#a1').checked,a2=m.querySelector('#a2').checked;if(!a1&&!a2){m.remove();return}let n1=0,n2=0;cs.forEach(c=>{if(a1)n1+=fillCar(c);if(a2)n2+=priceCar(c)});m.remove();render();toast(`✅ ${a1?'زدت '+n1+' قطعة':''}${a1&&a2?' • ':''}${a2?'صلّحت '+n2+' سعر':''}`)}}
+  m.querySelector('#ok').onclick=()=>{const a1=m.querySelector('#a1').checked,a2=m.querySelector('#a2').checked,a3=m.querySelector('#a3')&&m.querySelector('#a3').checked;if(!a1&&!a2&&!a3){m.remove();return}let n1=0,n2=0,n3=0;
+    if(a3){const D=new Set(cs.reduce((t,c)=>t.concat(carStray(c)),[]).map(p=>p.id));n3=D.size;S.inv=S.inv.filter(p=>!D.has(p.id))}
+    cs.forEach(c=>{if(a1)n1+=fillCar(c);if(a2)n2+=priceCar(c)});m.remove();render();toast('✅ '+[a3?'شلت '+n3+' قطعة':'',a1?'زدت '+n1+' قطعة':'',a2?'صلّحت '+n2+' سعر':''].filter(Boolean).join(' • '))}}
 function addCarFull(){let img=null,doc=null;const yrs=[];for(let y=new Date().getFullYear()+1;y>=1990;y--)yrs.push(y);
   const m=modal(`<h3>🚗 سيارة جديدة</h3>
   <button class="carpick" id="pc"><img id="vc" style="display:none"><span id="pct">📷<br>صوّر السيارة أو اختار صورة</span></button>
