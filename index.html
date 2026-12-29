@@ -1019,7 +1019,7 @@ function wPhotos(o,kind){const own=S.owner&&!isStaff(),ps=wPics(o);
 function rWCars(){const q=norm(W.cq),own=S.owner&&!isStaff();
   const cs=S.cars.filter(c=>!q||norm(`${c.title} ${c.color} ${c.vin} ${c.id}`).includes(q)).sort((a,b)=>(b.date||0)-(a.date||0));
   const loose=S.inv.filter(p=>!p.carId&&p.qty>0);
-  return `<div class="wh"><h1>السيارات</h1><span class="mute">${cs.length} سيارة</span></div>
+  return `<div class="wh"><h1>السيارات</h1><span class="mute">${cs.length} سيارة${own?' • <button class="wlink" data-wfix="1">🛠 تصليح القطع والأسعار</button>':''}</span></div>
   <div class="wsearch">🔍<input id="wcq" placeholder="ابحث بالسيارة أو اللون أو الشاصي..." value="${esc(W.cq)}"></div>
   ${cs.map(c=>{const ps=cParts(c.id),av=ps.filter(p=>p.qty>0).length,pl=carRev(c.id)-carCost(c),im=wPics(c)[0];
    return `<div class="wcar" data-ycar="${c.id}">${im?`<img src="${im}">`:`<div class="wcimg">${carSvg(c.make||c.title)}</div>`}<div class="grow"><b>${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>
@@ -1032,7 +1032,7 @@ function rWCar(c){const own=S.owner&&!isStaff(),all=cParts(c.id),q=norm(W.pq);
   const inS=all.filter(p=>p.qty>0),sold=all.filter(p=>p.qty<=0),k=carCost(c),r=carRev(c.id),pot=r+inS.reduce((t,p)=>t+p.price*p.qty,0),cap=pot?Math.round(r/pot*100):0;
   const f=W.pf==='avail'?inS:W.pf==='sold'?sold:all,fl=f.filter(p=>!q||norm(`${p.name} ${p.oem} ${p.id}`).includes(q));
   const groups={};fl.forEach(p=>(groups[p.cat||'أخرى']=groups[p.cat||'أخرى']||[]).push(p));
-  return `<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>${own?`<button class="wic" data-o="editCar2" data-id="${c.id}">✏️</button><button class="wic" data-wdelcar="${c.id}">🗑</button>`:''}</div>
+  return `<div class="wtop"><button class="wic" data-ycar="">→</button><b class="grow">${c.year||''} ${esc(c.make||'')} ${esc(c.model||c.title)}</b>${own?`<button class="wic" data-wfix="${c.id}" title="تصليح">🛠</button><button class="wic" data-o="editCar2" data-id="${c.id}">✏️</button><button class="wic" data-wdelcar="${c.id}">🗑</button>`:''}</div>
   <div class="mute" style="margin:-4px 2px 8px;font-size:13px">${c.id}${c.color?' · '+esc(c.color):''}${c.km?' · '+num(c.km)+' كم':''}${c.vin?' · <span class="ltr">'+esc(c.vin)+'</span>':''}</div>
   ${c.notes?`<div class="wwarn">⚠️ ${esc(c.notes)}</div>`:''}
   <div class="wkpi">${[[all.length,'القطع',''],[inS.length,'متوفرة','wo'],[sold.length,'مباعة','wg']].map(([v,l,cl])=>`<div><b class="${cl}">${v}</b><span>${l}</span></div>`).join('')}${own?`<div>${wPL(r-k)}<span>ربح/خسارة</span></div>`:''}</div>
@@ -1078,6 +1078,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const pd=t.closest('[data-wphdel]');if(pd){const[k,id,i]=pd.dataset.wphdel.split(':'),o=k==='car'?S.cars.find(x=>x.id===id):S.inv.find(x=>x.id===id);e.stopPropagation();if(o)confirmBox('تحذف الصورة؟',()=>{if(+i===0)o.img=(o.pics||[]).shift()||'';else o.pics.splice(+i-1,1);render()});return}
   const z=t.closest('[data-wzoom]');if(z){modal(`<img src="${z.src}" style="width:100%;border-radius:12px">`);return}
   const pg=t.closest('[data-wpage]');if(pg&&!t.closest('[data-pa]')){W.part=pg.dataset.wpage||null;OPENP=null;if(pg.dataset.ycar!==undefined){S.ycar=pg.dataset.ycar||null;S.tab='store'}render();window.scrollTo(0,0);e.stopPropagation();return}
+  const fx=t.closest('[data-wfix]');if(fx){e.stopPropagation();fixCarsModal(fx.dataset.wfix==='1'?null:S.cars.find(c=>c.id===fx.dataset.wfix));return}
   if(t.closest('[data-wsel]')){W.sel=W.sel?null:new Set();OPENP=null;render();e.stopPropagation();return}
   if(t.closest('[data-wsall]')){const all=W.ids.every(i=>W.sel.has(i));W.ids.forEach(i=>all?W.sel.delete(i):W.sel.add(i));render();e.stopPropagation();return}
   if(t.closest('[data-wsdel]')){e.stopPropagation();const ids=[...W.sel];if(!ids.length){toast('حدد قطع في الأول');return}const sold=ids.filter(i=>{const p=S.inv.find(x=>x.id===i);return p&&p.qty<=0}),del=ids.filter(i=>!sold.includes(i));
@@ -1881,6 +1882,17 @@ function createCar(o){const cat=CATALOG.find(c=>c.make===o.make&&norm(c.model)==
   S.cars.unshift(c);if(o.img&&!S.mimg[c.make+'|'+c.model])S.mimg[c.make+'|'+c.model]=o.img;
   if(+o.extra>0)S.exp.push({t:'ونش ونقل وفك: '+c.title,a:+o.extra,cat:'ونش ونقل',carId:c.id,date:c.date});
   (o.parts||PLC()).forEach(t=>{const price=Math.round(t.p*f/5)*5;S.inv.unshift({id:nid('PRT'),oem:oem[t.n]||'بدون رقم',name:t.n,kw:t.kw||'',en:t.en||'',cat:t.cat,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price,whole:Math.round(price*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:c.date})});return c}
+function carMissing(c){const have=new Set(cParts(c.id).map(p=>p.name));return PLC().filter(t=>!have.has(t.n))}
+function fillCar(c){const cat=CATALOG.find(x=>x.make===c.make&&norm(x.model)===norm(c.model)),oem=cat?cat.oem||{}:{};let n=0;
+  carMissing(c).forEach(t=>{const price=t.p;S.inv.unshift({id:nid('PRT'),oem:oem[t.n]||'بدون رقم',name:t.n,kw:t.kw||'',en:t.en||'',cat:t.cat,car:c.title,make:c.make,model:c.model,makeEn:(MAKES[c.make]||[''])[0],src:'مستعمل',price,whole:Math.round(price*.85),cost:0,qty:1,iqty:1,shelf:c.loc||'ساحة المستعمل',cond:'سليمة',desc:'مستعمل أصلي مفكوك من '+c.title+'.',carId:c.id,date:Date.now()});n++});return n}
+function priceCar(c){const L=new Map(PL().map(t=>[t.n,t.p]));let n=0;cParts(c.id).forEach(p=>{const v=L.get(p.name);if(p.qty>0&&v>0&&p.price!==v){p.price=v;p.whole=Math.round(v*.85);n++}});return n}
+function fixCarsModal(only){const cs=only?[only]:S.cars.filter(c=>carStatus(c)!=='مباعة بالكامل');const miss=cs.reduce((t,c)=>t+carMissing(c).length,0);
+  const L=new Map(PL().map(t=>[t.n,t.p]));const pd=cs.reduce((t,c)=>t+cParts(c.id).filter(p=>p.qty>0&&L.get(p.name)>0&&p.price!==L.get(p.name)).length,0);
+  const m=modal(`<h3>🛠 تصليح ${only?esc(only.title):'السيارات'}</h3><p class="mute">${cs.length} سيارة • القائمة فيها ${PLC().length} قطعة</p>
+   <label class="chk"><input type="checkbox" id="a1" ${miss?'checked':''} ${miss?'':'disabled'}><div class="grow"><b>➕ كمّل القطع الناقصة</b><div class="mute">${miss} قطعة ناقصة من القائمة — تنزل بأسعار القائمة. (لو فيه قطعة شلتها لأنها تالفة، ترجع — شيلها بعدها)</div></div></label>
+   <label class="chk"><input type="checkbox" id="a2" ${pd?'':'disabled'}><div class="grow"><b>💲 رجّع الأسعار لأسعار القائمة</b><div class="mute">${pd} قطعة متوفرة سعرها مختلف عن القائمة. المباعة ما تتمسّش. (الأسعار اللي بدّلتها بيدك ترجع للقائمة)</div></div></label>
+   <br><button class="btn full" id="ok">🛠 تصليح</button>`);
+  m.querySelector('#ok').onclick=()=>{const a1=m.querySelector('#a1').checked,a2=m.querySelector('#a2').checked;if(!a1&&!a2){m.remove();return}let n1=0,n2=0;cs.forEach(c=>{if(a1)n1+=fillCar(c);if(a2)n2+=priceCar(c)});m.remove();render();toast(`✅ ${a1?'زدت '+n1+' قطعة':''}${a1&&a2?' • ':''}${a2?'صلّحت '+n2+' سعر':''}`)}}
 function addCarFull(){let img=null,doc=null;const yrs=[];for(let y=new Date().getFullYear()+1;y>=1990;y--)yrs.push(y);
   const m=modal(`<h3>🚗 سيارة جديدة</h3>
   <button class="carpick" id="pc"><img id="vc" style="display:none"><span id="pct">📷<br>صوّر السيارة أو اختار صورة</span></button>
